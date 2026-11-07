@@ -1,0 +1,10 @@
+import { copyFileSync, mkdirSync, readFileSync, writeFileSync, existsSync } from 'node:fs';
+const local='/opt/codex/runtimes/codex-primary-runtime/dependencies/node/node_modules';
+const root=existsSync('node_modules/pdf-lib')?'node_modules':local;
+mkdirSync('dist/vendor',{recursive:true});
+for(const [source,dest] of [['pdf-lib/dist/pdf-lib.min.js','pdf-lib.min.js'],['lucide/dist/umd/lucide.min.js','lucide.min.js'],['pdfjs-dist/build/pdf.mjs','pdf.mjs']])copyFileSync(`${root}/${source}`,`dist/vendor/${dest}`);
+copyFileSync(`${root}/pdfjs-dist/build/pdf.worker.min.mjs`,'dist/pdf.worker.min.mjs');
+let engine=readFileSync('src/pdf-engine.js','utf8').replace("import { PDFDocument, StandardFonts, rgb, degrees } from 'pdf-lib';","const { PDFDocument, StandardFonts, rgb, degrees } = window.PDFLib;").replace("import * as pdfjs from 'pdfjs-dist';","import * as pdfjs from './vendor/pdf.mjs';").replace("import { zipSync } from 'fflate';",readFileSync('src/zip.js','utf8')).replace(/export /g,'');
+const app=readFileSync('src/app.js','utf8').replace("import { createIcons, icons } from 'lucide';","const { createIcons, icons } = window.lucide;").replace("import { tools, size, inspectFile, thumbnail, parsePages, processTool } from './pdf-engine.js';",'');
+writeFileSync('dist/app.js',engine+'\n'+app);
+for(const f of ['index.html','styles.css','favicon.svg'])copyFileSync('src/'+f,'dist/'+f);
