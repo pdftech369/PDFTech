@@ -1,3 +1,6 @@
 node_modules/
 .env
 .sites-runtime/
+.review/
+.test-output/
+.test-output-run.log

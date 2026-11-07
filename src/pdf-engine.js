@@ -1,6 +1,8 @@
 import { PDFDocument, StandardFonts, rgb, degrees } from 'pdf-lib';
 import * as pdfjs from 'pdfjs-dist';
 import { zipSync } from 'fflate';
+import { extraTools, inspectExtra, processExtra } from './extra-tools.js';
+import { applySignatures } from './signature-placement.js';
 pdfjs.GlobalWorkerOptions.workerSrc = new URL('./pdf.worker.min.mjs', location.href.split('#')[0]).href;
 
 export const tools = [
@@ -8,14 +10,15 @@ export const tools = [
  {id:'merge-pdf',name:'Merge PDF',icon:'files',color:'#8a58d6',tint:'#f3edff',category:'Organize',popular:true,desc:'Bring multiple PDFs together in one file.',intro:'Combine your PDFs in the order you choose.',action:'Merge PDFs',multiple:true},
  {id:'jpg-to-pdf',name:'JPG to PDF',icon:'image-plus',color:'#dca31e',tint:'#fff7df',category:'Convert',popular:true,desc:'Turn your JPG and PNG images into a PDF.',intro:'Turn images into a PDF. Adjust the order and page size.',action:'Convert to PDF',multiple:true,image:true},
  {id:'edit-pdf',name:'Add text to PDF',icon:'square-pen',color:'#3f7be3',tint:'#ecf3ff',category:'Edit & sign',desc:'Add a note, a name, or a little extra context.',intro:'Place new text on your PDF without changing the original content.',action:'Save PDF'},
- {id:'sign-pdf',name:'Sign PDF',icon:'signature',color:'#da65a0',tint:'#ffedf6',category:'Edit & sign',popular:true,desc:'Draw your signature and add it to a PDF.',intro:'Draw a signature and choose where to place it.',action:'Sign PDF'},
+ {id:'sign-pdf',name:'Sign PDF',icon:'signature',color:'#da65a0',tint:'#ffedf6',category:'Edit & sign',popular:true,desc:'Draw, type, or upload a signature and place it anywhere.',intro:'Create a signature, then place and resize it on any PDF page.',action:'Sign PDF'},
  {id:'pdf-to-jpg',name:'PDF to JPG',icon:'image',color:'#db9d1b',tint:'#fff6de',category:'Convert',desc:'Save PDF pages as high-quality JPG images.',intro:'Convert each selected page into an image. Multiple pages download as a ZIP.',action:'Convert to JPG'},
  {id:'split-pdf',name:'Split PDF',icon:'scissors',color:'#9971d4',tint:'#f3edff',category:'Organize',desc:'Keep just the pages you need in a new PDF.',intro:'Select pages to extract into a new PDF.',action:'Extract pages'},
  {id:'organize-pdf',name:'Organize PDF',icon:'layout-grid',color:'#8a58d6',tint:'#f3edff',category:'Organize',desc:'Reorder pages or remove the ones you don’t need.',intro:'Set the page order and leave out unwanted pages.',action:'Save PDF'},
  {id:'rotate-pdf',name:'Rotate PDF',icon:'rotate-cw',color:'#8a58d6',tint:'#f3edff',category:'Organize',desc:'Get your PDF pages facing the right way.',intro:'Rotate all pages or just the ones you select.',action:'Rotate PDF'},
  {id:'watermark-pdf',name:'Watermark PDF',icon:'stamp',color:'#4388c2',tint:'#edf6ff',category:'Edit & sign',desc:'Add your mark to every page of a document.',intro:'Add a subtle text watermark to your PDF pages.',action:'Add watermark'},
  {id:'number-pdf',name:'Page numbers',icon:'list-ordered',color:'#4b9c7b',tint:'#eaf7f0',category:'Edit & sign',desc:'Keep longer documents in perfect order.',intro:'Add page numbers to the bottom of your PDF pages.',action:'Add page numbers'},
- {id:'pdf-to-text',name:'PDF to Text',icon:'file-text',color:'#4b9c7b',tint:'#eaf7f0',category:'Convert',desc:'Pull selectable text out of a PDF document.',intro:'Extract selectable text into a plain text file.',action:'Extract text'}
+ {id:'pdf-to-text',name:'PDF to Text',icon:'file-text',color:'#4b9c7b',tint:'#eaf7f0',category:'Convert',desc:'Pull selectable text out of a PDF document.',intro:'Extract selectable text into a plain text file.',action:'Extract text'},
+ ...extraTools
 ];
 export const size = bytes => bytes<1024?`${bytes} B`:bytes<1048576?`${(bytes/1024).toFixed(1)} KB`:`${(bytes/1048576).toFixed(1)} MB`;
 export function parsePages(value,count,duplicates=false){
@@ -29,7 +32,8 @@ export function parsePages(value,count,duplicates=false){
  }
  return duplicates?selected:[...new Set(selected)];
 }
-export async function inspectFile(file,image){
+export async function inspectFile(file,image,tool){
+ if(tool?.extra&&tool.input!=='pdf'&&!(tool.input==='attachments'&&/\.pdf$/i.test(file.name)))return inspectExtra(file,tool);
  if(!file.size)throw new Error(`${file.name} is empty.`);
  if(file.size>50*1024*1024)throw new Error('Each file must be smaller than 50 MB.');
  const data=new Uint8Array(await file.arrayBuffer());
@@ -45,7 +49,17 @@ export async function inspectFile(file,image){
  if(doc.getPageCount()>500)throw new Error('PDFs with up to 500 pages are supported.');
  return{file,data,count:doc.getPageCount(),image:false};
 }
-export async function loadRendered(data){return pdfjs.getDocument({data:data.slice(),isEvalSupported:false}).promise;}
+export async function loadRendered(data,{signal,timeoutMs=30000}={}){
+ if(signal?.aborted)throw new Error('PDF preview canceled.');
+ const task=pdfjs.getDocument({data:data.slice(),isEvalSupported:false,useSystemFonts:false,useWorkerFetch:true,standardFontDataUrl:new URL('./vendor/standard_fonts/',location.href.split('#')[0]).href});
+ let timer,abort;
+ try{return await new Promise((resolve,reject)=>{
+  const stop=message=>{reject(new Error(message));try{task.destroy().catch(()=>{});}catch{}};
+  timer=setTimeout(()=>stop('The PDF preview timed out. Make sure the local server is running, then retry.'),timeoutMs);
+  abort=()=>stop('PDF preview canceled.');signal?.addEventListener('abort',abort,{once:true});
+  task.promise.then(resolve,reject);
+ });}finally{clearTimeout(timer);signal?.removeEventListener('abort',abort);}
+}
 export async function thumbnail(item,pageNumber=1){
  if(item.image){const bitmap=await createImageBitmap(item.file,{imageOrientation:'from-image'});const canvas=document.createElement('canvas');const scale=Math.min(160/bitmap.width,180/bitmap.height);canvas.width=Math.ceil(bitmap.width*scale);canvas.height=Math.ceil(bitmap.height*scale);const ctx=canvas.getContext('2d');ctx.fillStyle='white';ctx.fillRect(0,0,canvas.width,canvas.height);ctx.drawImage(bitmap,0,0,canvas.width,canvas.height);bitmap.close();return canvas.toDataURL('image/jpeg',.7);}
  const doc=await loadRendered(item.data);try{const page=await doc.getPage(pageNumber);const original=page.getViewport({scale:1});const view=page.getViewport({scale:Math.min(160/original.width,180/original.height)});const canvas=document.createElement('canvas');canvas.width=Math.ceil(view.width);canvas.height=Math.ceil(view.height);await page.render({canvasContext:canvas.getContext('2d'),viewport:view,background:'white'}).promise;return canvas.toDataURL('image/jpeg',.7);}finally{await doc.destroy();}
@@ -62,10 +76,12 @@ function visualSize(page){const c=page.getCropBox();return page.getRotation().an
 function position(page,objectWidth,objectHeight,where){const{width,height}=visualSize(page);const margin=32;return visualPlacement(page,where.includes('left')?margin:where.includes('right')?width-objectWidth-margin:(width-objectWidth)/2,where.includes('top')?height-objectHeight-margin:where==='center'?(height-objectHeight)/2:margin);}
 export async function processTool(tool,items,options,progress){
  if(!items.length)throw new Error('Choose a file first.');
+ if(tool.extra)return processExtra(tool,items,options,progress,{parsePages,loadRendered});
  const first=items[0],base=first.file.name.replace(/\.[^.]+$/,'').replace(/[^\w .-]/g,'_');
  const pdf=await PDFDocument.create();let data,type='application/pdf',name=`${base}-${tool.id.replace('-pdf','')}.pdf`,note='';
  if(tool.id==='merge-pdf'){
   if(items.length<2)throw new Error('Add at least two PDFs to merge.');
+  if(items.reduce((sum,item)=>sum+item.count,0)>500)throw new Error('The merged PDF must contain no more than 500 pages.');
   for(let i=0;i<items.length;i++){const source=await PDFDocument.load(items[i].data);const pages=await pdf.copyPages(source,source.getPageIndices());pages.forEach(p=>pdf.addPage(p));progress((i+1)/items.length,'Combining your PDFs…');}data=await pdf.save();name='pdftech-merged.pdf';
  }else if(tool.image){
   for(let i=0;i<items.length;i++){
@@ -95,6 +111,8 @@ export async function processTool(tool,items,options,progress){
    else if(tool.id==='pdf-to-text'){if(!texts.some(x=>x.replace(/--- Page \d+ ---/,'').trim()))throw new Error('No selectable text was found. This PDF may contain scanned images; OCR is not included.');data=new TextEncoder().encode(texts.join('\n\n'));name=`${base}.txt`;type='text/plain;charset=utf-8';note='Text order and layout may differ from the original PDF.';}
    else if(pages.length===1){name=Object.keys(files)[0];data=files[name];type='image/jpeg';}else{data=zipSync(files,{level:0});name=`${base}-images.zip`;type='application/zip';note=`${pages.length} JPG images in one ZIP file.`;}
   }finally{await source.destroy();}
+ }else if(tool.id==='sign-pdf'&&Array.isArray(options.signaturePlacements)){
+  const source=await PDFDocument.load(first.data);await applySignatures(source,options.signaturePlacements);data=await source.save();note='Your visual signatures have been added. This is not a certificate-based digital signature.';
  }else{
   const source=await PDFDocument.load(first.data);const total=source.getPageCount();let pages=parsePages(options.pages||`1-${total}`,total);
   if(tool.id==='split-pdf'||tool.id==='organize-pdf'){pages=parsePages(options.pages,total,tool.id==='organize-pdf');const copied=await pdf.copyPages(source,pages);copied.forEach(p=>pdf.addPage(p));data=await pdf.save();note=`${pages.length} pages in your new PDF.`;}

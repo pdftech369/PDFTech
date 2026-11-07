@@ -1,13 +1,3 @@
-import {readFileSync,writeFileSync} from 'node:fs';
-const encode=file=>readFileSync(file).toString('base64');
-let app=readFileSync('dist/app.js','utf8');
-app=app.replace("import * as pdfjs from './vendor/pdf.mjs';",`const pdfjs=await import(URL.createObjectURL(new Blob([atob('${encode('dist/vendor/pdf.mjs')}')],{type:'text/javascript'})));`);
-app=app.replace("pdfjs.GlobalWorkerOptions.workerSrc = new URL('./pdf.worker.min.mjs', location.href.split('#')[0]).href;",`pdfjs.GlobalWorkerOptions.workerSrc=URL.createObjectURL(new Blob([atob('${encode('dist/pdf.worker.min.mjs')}')],{type:'text/javascript'}));`);
-let html=readFileSync('dist/index.html','utf8');
-html=html.replace('<link rel="icon" type="image/svg+xml" href="./favicon.svg">',`<link rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,${encode('dist/favicon.svg')}">`);
-html=html.replace('<link rel="stylesheet" href="./styles.css">',()=>`<style>${readFileSync('dist/styles.css','utf8')}</style>`);
-html=html.replaceAll('src="./favicon.svg"',`src="data:image/svg+xml;base64,${encode('dist/favicon.svg')}"`);
-html=html.replace('<script src="./vendor/pdf-lib.min.js"></script>',()=>`<script>${readFileSync('dist/vendor/pdf-lib.min.js','utf8')}</script>`).replace('<script src="./vendor/lucide.min.js"></script>',()=>`<script>${readFileSync('dist/vendor/lucide.min.js','utf8')}</script>`);
-html=html.replace('<script type="module" src="./app.js"></script>',()=>`<script type="module">${app}</script>`);
-writeFileSync('index.html',html);
-console.log('Standalone index.html prepared.');
+import { writeFileSync } from 'node:fs';
+writeFileSync('index.html',`<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>PDFTech</title><body><h1>PDFTech</h1><p>Run <code>npm start</code> and open <a href="http://127.0.0.1:8000">PDFTech</a>. OCR and Office conversion require a local HTTP server or HTTPS static host.</p><script>if(location.protocol!=='file:'){const target=new URL('./dist/index.html',location.href);target.hash=location.hash;location.replace(target.href);}</script></body></html>`);
+console.log('Root launcher prepared. Serve dist/ for the complete toolkit.');

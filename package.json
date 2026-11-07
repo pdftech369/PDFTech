@@ -1,1 +1,33 @@
-{"name":"pdftech","private":true,"type":"module","scripts":{"build":"node build.mjs"},"dependencies":{"pdf-lib":"1.17.1","pdfjs-dist":"4.10.38","lucide":"0.468.0","fflate":"0.8.2"},"devDependencies":{"esbuild":"0.25.11"}}
+{
+  "name": "pdftech",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node build.mjs",
+    "prepare:ocr": "node scripts/prepare-ocr.mjs",
+    "start": "node scripts/serve.mjs",
+    "test": "node --test tests/*.test.mjs",
+    "test:office": "node scripts/check-office.mjs"
+  },
+  "dependencies": {
+    "@matbee/libreoffice-converter": "2.7.2",
+    "@neslinesli93/qpdf-wasm": "0.3.1",
+    "dompurify": "3.4.17",
+    "fflate": "0.8.3",
+    "lucide": "0.468.0",
+    "papaparse": "5.5.3",
+    "pdf-lib": "1.17.1",
+    "pdfjs-dist": "4.10.38",
+    "pptxgenjs": "4.0.1",
+    "tesseract.js": "7.0.0",
+    "utif": "3.1.0"
+  },
+  "devDependencies": {
+    "@napi-rs/canvas": "0.1.100",
+    "esbuild": "0.25.11",
+    "jsdom": "28.1.0"
+  },
+  "overrides": {
+    "image-size": "2.1.0"
+  }
+}
