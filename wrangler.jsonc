@@ -1,0 +1,13 @@
+{
+  "name": "pdftech",
+  "account_id": "da8dead9f4a0ed20382ba9e46b918899",
+  "compatibility_date": "2026-11-04",
+  "workers_dev": false,
+  "preview_urls": true,
+  "routes": [{ "pattern": "pdftech.in", "custom_domain": true }],
+  "assets": {
+    "directory": "./dist",
+    "html_handling": "drop-trailing-slash",
+    "not_found_handling": "404-page"
+  }
+}
