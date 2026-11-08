@@ -1,37 +1,12 @@
 import { PDFDocument, StandardFonts, rgb, degrees } from 'pdf-lib';
 import * as pdfjs from 'pdfjs-dist';
 import { zipSync } from 'fflate';
-import { extraTools, inspectExtra, processExtra } from './extra-tools.js';
+import { inspectExtra, processExtra } from './extra-tools.js';
+import { tools, size, parsePages } from './tools.js';
+export { tools, size, parsePages } from './tools.js';
 import { applySignatures } from './signature-placement.js';
-pdfjs.GlobalWorkerOptions.workerSrc = new URL('./pdf.worker.min.mjs', location.href.split('#')[0]).href;
+pdfjs.GlobalWorkerOptions.workerSrc = new URL('./pdf.worker.min.mjs', import.meta.url).href;
 
-export const tools = [
- {id:'compress-pdf',name:'Compress PDF',icon:'minimize-2',color:'#e94944',tint:'#fff0ef',category:'Optimize',popular:true,desc:'Make your PDFs smaller and easier to share.',intro:'Reduce file size with adjustable image quality.',action:'Compress PDF'},
- {id:'merge-pdf',name:'Merge PDF',icon:'files',color:'#8a58d6',tint:'#f3edff',category:'Organize',popular:true,desc:'Bring multiple PDFs together in one file.',intro:'Combine your PDFs in the order you choose.',action:'Merge PDFs',multiple:true},
- {id:'jpg-to-pdf',name:'JPG to PDF',icon:'image-plus',color:'#dca31e',tint:'#fff7df',category:'Convert',popular:true,desc:'Turn your JPG and PNG images into a PDF.',intro:'Turn images into a PDF. Adjust the order and page size.',action:'Convert to PDF',multiple:true,image:true},
- {id:'edit-pdf',name:'Add text to PDF',icon:'square-pen',color:'#3f7be3',tint:'#ecf3ff',category:'Edit & sign',desc:'Add a note, a name, or a little extra context.',intro:'Place new text on your PDF without changing the original content.',action:'Save PDF'},
- {id:'sign-pdf',name:'Sign PDF',icon:'signature',color:'#da65a0',tint:'#ffedf6',category:'Edit & sign',popular:true,desc:'Draw, type, or upload a signature and place it anywhere.',intro:'Create a signature, then place and resize it on any PDF page.',action:'Sign PDF'},
- {id:'pdf-to-jpg',name:'PDF to JPG',icon:'image',color:'#db9d1b',tint:'#fff6de',category:'Convert',desc:'Save PDF pages as high-quality JPG images.',intro:'Convert each selected page into an image. Multiple pages download as a ZIP.',action:'Convert to JPG'},
- {id:'split-pdf',name:'Split PDF',icon:'scissors',color:'#9971d4',tint:'#f3edff',category:'Organize',desc:'Keep just the pages you need in a new PDF.',intro:'Select pages to extract into a new PDF.',action:'Extract pages'},
- {id:'organize-pdf',name:'Organize PDF',icon:'layout-grid',color:'#8a58d6',tint:'#f3edff',category:'Organize',desc:'Reorder pages or remove the ones you don’t need.',intro:'Set the page order and leave out unwanted pages.',action:'Save PDF'},
- {id:'rotate-pdf',name:'Rotate PDF',icon:'rotate-cw',color:'#8a58d6',tint:'#f3edff',category:'Organize',desc:'Get your PDF pages facing the right way.',intro:'Rotate all pages or just the ones you select.',action:'Rotate PDF'},
- {id:'watermark-pdf',name:'Watermark PDF',icon:'stamp',color:'#4388c2',tint:'#edf6ff',category:'Edit & sign',desc:'Add your mark to every page of a document.',intro:'Add a subtle text watermark to your PDF pages.',action:'Add watermark'},
- {id:'number-pdf',name:'Page numbers',icon:'list-ordered',color:'#4b9c7b',tint:'#eaf7f0',category:'Edit & sign',desc:'Keep longer documents in perfect order.',intro:'Add page numbers to the bottom of your PDF pages.',action:'Add page numbers'},
- {id:'pdf-to-text',name:'PDF to Text',icon:'file-text',color:'#4b9c7b',tint:'#eaf7f0',category:'Convert',desc:'Pull selectable text out of a PDF document.',intro:'Extract selectable text into a plain text file.',action:'Extract text'},
- ...extraTools
-];
-export const size = bytes => bytes<1024?`${bytes} B`:bytes<1048576?`${(bytes/1024).toFixed(1)} KB`:`${(bytes/1048576).toFixed(1)} MB`;
-export function parsePages(value,count,duplicates=false){
- const text=String(value??'').trim();if(!text)throw new Error('Enter at least one page number.');
- const selected=[];
- for(const piece of text.split(',')){
-  const match=piece.trim().match(/^(\d+)(?:\s*-\s*(\d+))?$/);if(!match)throw new Error('Use page numbers or ranges, like 1, 3-5.');
-  const start=Number(match[1]),end=Number(match[2]||match[1]);if(start<1||end>count||start>end)throw new Error(`Page numbers must be between 1 and ${count}, with ranges in ascending order.`);
-  for(let n=start;n<=end;n++)selected.push(n-1);
-  if(selected.length>500)throw new Error('Choose up to 500 pages at a time.');
- }
- return duplicates?selected:[...new Set(selected)];
-}
 export async function inspectFile(file,image,tool){
  if(tool?.extra&&tool.input!=='pdf'&&!(tool.input==='attachments'&&/\.pdf$/i.test(file.name)))return inspectExtra(file,tool);
  if(!file.size)throw new Error(`${file.name} is empty.`);
@@ -51,7 +26,7 @@ export async function inspectFile(file,image,tool){
 }
 export async function loadRendered(data,{signal,timeoutMs=30000}={}){
  if(signal?.aborted)throw new Error('PDF preview canceled.');
- const task=pdfjs.getDocument({data:data.slice(),isEvalSupported:false,useSystemFonts:false,useWorkerFetch:true,standardFontDataUrl:new URL('./vendor/standard_fonts/',location.href.split('#')[0]).href});
+ const task=pdfjs.getDocument({data:data.slice(),isEvalSupported:false,useSystemFonts:false,useWorkerFetch:true,standardFontDataUrl:new URL('/vendor/standard_fonts/',location.href).href});
  let timer,abort;
  try{return await new Promise((resolve,reject)=>{
   const stop=message=>{reject(new Error(message));try{task.destroy().catch(()=>{});}catch{}};

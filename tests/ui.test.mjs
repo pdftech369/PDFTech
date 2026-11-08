@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 import { JSDOM } from 'jsdom';
 import { createCanvas, loadImage, DOMMatrix, ImageData, Path2D } from '@napi-rs/canvas';
 import { PDFDocument, StandardFonts } from 'pdf-lib';
-const dom=new JSDOM(readFileSync('src/index.html','utf8'),{url:'http://localhost/'}),registrations=new Map();
+const dom=new JSDOM(readFileSync('src/index.html','utf8'),{url:'http://localhost/compress-pdf'}),registrations=new Map();
 Object.assign(globalThis,{document:dom.window.document,window:dom.window,location:dom.window.location,Element:dom.window.Element,HTMLElement:dom.window.HTMLElement,SVGElement:dom.window.SVGElement,DOMMatrix,ImageData,Path2D,requestAnimationFrame:callback=>setTimeout(callback,0)});
 window.scrollTo=()=>{};document.modelContext={registerTool:tool=>registrations.set(tool.name,tool)};
 const canvases=new WeakMap();dom.window.HTMLCanvasElement.prototype.getContext=function(){if(!canvases.has(this))canvases.set(this,createCanvas(this.width,this.height));return canvases.get(this).getContext('2d');};
@@ -14,6 +14,23 @@ globalThis.createImageBitmap=async file=>{const image=await loadImage(Buffer.fro
 const source=await PDFDocument.create(),font=await source.embedFont(StandardFonts.Helvetica);source.addPage([300,400]).drawText('UI test',{x:40,y:200,font,size:20});const pdfBytes=await source.save();
 const image=createCanvas(10,10).toBuffer('image/png');
 const {tools}=await import('../src/pdf-engine.js');await import('../src/app.js');
+test('clean paths, legacy URLs, navigation and canonical metadata',()=>{
+ assert.equal(document.querySelector('h1').textContent,'Compress PDF');
+ assert.equal(document.querySelector('link[rel="canonical"]').href,'https://pdftech.in/compress-pdf');
+ document.querySelector('a[href="/merge-pdf"]').click();
+ assert.equal(location.pathname,'/merge-pdf');
+ assert.equal(document.querySelector('h1').textContent,'Merge PDF');
+ window.history.replaceState(null,'','/compress-pdf');
+ window.dispatchEvent(new dom.window.Event('popstate'));
+ assert.equal(document.querySelector('h1').textContent,'Compress PDF');
+ window.history.replaceState(null,'','/dist/#tool=split-pdf');
+ window.dispatchEvent(new dom.window.Event('hashchange'));
+ assert.equal(location.pathname,'/split-pdf');assert.equal(location.hash,'');
+ document.querySelector('a[href="/#all-tools"]').click();
+ assert.equal(location.pathname,'/');assert.ok(document.querySelector('.hero'));
+ assert.equal(document.querySelector('link[rel="canonical"]').href,'https://pdftech.in/');
+ assert.equal(document.querySelectorAll('a[href^="#tool="]').length,0);
+});
 for(const tool of tools)test(`workspace: ${tool.id}`,async()=>{
  location.hash=`tool=${tool.id}`;window.dispatchEvent(new dom.window.Event('hashchange'));assert.equal(document.querySelector('h1').textContent,tool.name);
  const input=document.getElementById('file-input');assert.ok(input);const kind=tool.input||'pdf';let file;

@@ -1,0 +1,3 @@
+import { createIcons, Check, ChevronDown, ChevronRight, ChevronUp, CloudUpload, Download, FileCog, FileImage, FileOutput, FileText, Files, HardDrive, Image, ImagePlus, LayoutGrid, ListOrdered, LockKeyhole, Menu, Minimize2, Plus, RefreshCw, Replace, RotateCw, Scissors, Search, ShieldCheck, Signature, SquarePen, Stamp, UserRoundCheck, X } from 'lucide';
+export { createIcons };
+export const icons={Check, ChevronDown, ChevronRight, ChevronUp, CloudUpload, Download, FileCog, FileImage, FileOutput, FileText, Files, HardDrive, Image, ImagePlus, LayoutGrid, ListOrdered, LockKeyhole, Menu, Minimize2, Plus, RefreshCw, Replace, RotateCw, Scissors, Search, ShieldCheck, Signature, SquarePen, Stamp, UserRoundCheck, X};

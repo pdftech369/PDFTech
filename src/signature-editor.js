@@ -1,4 +1,4 @@
-import { loadRendered } from './pdf-engine.js';
+const loadRendered=async(...args)=>(await import('./pdf-engine.js')).loadRendered(...args);
 
 const clamp=(v,min,max)=>Math.max(min,Math.min(max,v));
 export function signatureEditor(root,item,options,loadPdf=loadRendered){

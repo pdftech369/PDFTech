@@ -1,3 +1,3 @@
-import { writeFileSync } from 'node:fs';
-writeFileSync('index.html',`<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>PDFTech</title><body><h1>PDFTech</h1><p>Run <code>npm start</code> and open <a href="http://127.0.0.1:8000">PDFTech</a>. OCR and Office conversion require a local HTTP server or HTTPS static host.</p><script>if(location.protocol!=='file:'){const target=new URL('./dist/index.html',location.href);target.hash=location.hash;location.replace(target.href);}</script></body></html>`);
-console.log('Root launcher prepared. Serve dist/ for the complete toolkit.');
+import { copyFileSync } from 'node:fs';
+copyFileSync('dist/index.html','index.html');
+console.log('Root page prepared. Serve dist/ or use the root Apache configuration.');

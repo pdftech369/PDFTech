@@ -4,7 +4,7 @@ A PDF toolkit with original branding and 103 browser-based tools. The original 1
 
 ## Preview
 
-Run `npm ci`, `npm run build`, and `npm start`, then open `http://127.0.0.1:8000` in a current browser. The root `index.html` is a launcher. Opening files directly using `file://` is no longer supported because the additional tools use ES modules and workers.
+Run `npm ci`, `npm run build`, and `npm start`, then open `http://127.0.0.1:8000` in a current browser. Opening files directly using `file://` is not supported because the tools use ES modules and workers.
 
 Processing engines and OCR data are served locally. Google Fonts and the existing Google Analytics tag remain external site resources; document contents are not uploaded by PDFTech.
 
@@ -12,7 +12,9 @@ Processing engines and OCR data are served locally. Google Fonts and the existin
 
 The deployable website is in `dist/`. It contains only static browser assets; there is no document-processing backend, Electron runtime, database, upload endpoint or API key requirement. `scripts/serve.mjs` is a development static-file server.
 
-`npm run build` rebuilds the site with pinned dependencies from `package-lock.json`. `node standalone.mjs` regenerates the root launcher. If the OCR model needs restoring, run `npm run prepare:ocr` before building. The existing `PDFTech.zip` is an older export; deploy the current `dist/` directory.
+`npm run build` rebuilds the site with pinned dependencies from `package-lock.json`. `node standalone.mjs` regenerates the root page. If the OCR model needs restoring, run `npm run prepare:ocr` before building. The existing `PDFTech.zip` is an older export; deploy the current `dist/` directory.
+
+Publish the **contents** of `dist/` at the domain root, so tools use URLs such as `https://pdftech.in/compress-pdf`. Each tool has generated HTML with its title, description and canonical URL; the sitemap includes every tool. Include hidden `.htaccess` files when uploading to Apache, with `mod_rewrite` and `AllowOverride` enabled. The repository-root `.htaccess` also supports an existing deployment with a nested `dist/` folder. Compatible static hosts use the generated `_redirects`; other hosts must map `/tool-name` to `/tool-name/index.html` internally. Old `/dist/#tool=...` links redirect to the root and are migrated by the browser to the corresponding clean path.
 
 Office conversion requires HTTPS or localhost with both headers below. The build emits `dist/_headers` for compatible static hosts. On other hosts, configure equivalent response headers. Office tools show an actionable error when these headers are unavailable; other tools remain independent of Office.
 
@@ -22,6 +24,10 @@ Cross-Origin-Embedder-Policy: require-corp
 ```
 
 The Office module is about 78 MB compressed and is loaded only when needed. Its files are split into parts below 20 MB for static hosting. Expanded Office memory use is much higher; low-memory mobile devices may not support it. OCR is English-only and loads a local model. No workflow builder is included.
+
+## Blog
+
+The `/blog` index and 20 original articles are generated from `src/blog-posts.mjs` by `scripts/blog.mjs` during the standard build. Each article includes related PDFTech tool links, static HTML, canonical metadata, Article structured data, and related reading. The build adds all blog URLs to the sitemap and hosting rules. Edit the article data and run `npm run build` to update the published files. The supplied reference blog folder informed the topics; text and feature descriptions are written for PDFTech’s implementation.
 
 ## Supported tools
 
@@ -37,6 +43,6 @@ Run `npm test` for processing checks and a file-selection/settings check for eve
 
 Third-party license notices are regenerated during builds and linked in the site footer. No AGPL source code or engines are included. PDFTech's source remains private.
 
-## Publication status
+## SEO and deployment
 
-A private Site has been registered. Live publication is pending network-enabled source upload. The registered domain is not yet a working website.
+See [SEO_AUDIT.md](SEO_AUDIT.md) for findings and validation, [SEO_IMPLEMENTATION.md](SEO_IMPLEMENTATION.md) for configuration/deployment and webmaster setup, and [CONTENT_STRATEGY.md](CONTENT_STRATEGY.md) for the prioritized editorial plan. The generated site includes 130 canonical pages, optional consent-gated analytics, informational/policy pages and a real support contact. Production deployment and indexing must be verified separately.

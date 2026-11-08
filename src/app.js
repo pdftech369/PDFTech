@@ -1,6 +1,10 @@
-import { createIcons, icons } from 'lucide';
-import { tools, size, inspectFile, thumbnail, parsePages, processTool } from './pdf-engine.js';
-import { acceptedInput } from './extra-tools.js';
+import { toolContent, toolInfo, toolSchema, siteSchema, jsonLd, homeTitle, homeDescription } from './tool-content.js';
+import { homeMarkup } from './home-content.js';
+import { createIcons, icons } from './icons.js';
+import { tools, size, parsePages, acceptedInput } from './tools.js';
+const inspectFile=async(...args)=>(await import('./pdf-engine.js')).inspectFile(...args);
+const thumbnail=async(...args)=>(await import('./pdf-engine.js')).thumbnail(...args);
+const processTool=async(...args)=>(await import('./pdf-engine.js')).processTool(...args);
 import { signatureEditor } from './signature-editor.js';
 
 const main=document.getElementById('main');
@@ -11,7 +15,7 @@ const icon=name=>`<i data-lucide="${name}"></i>`;
 const style=t=>`--color:${t.color};--tint:${t.tint}`;
 function refreshIcons(){createIcons({icons,attrs:{'aria-hidden':'true','stroke-width':1.8}});}
 function toast(text){const el=document.getElementById('toast');el.textContent=text;el.hidden=false;clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.hidden=true,3500);}
-document.getElementById('tools-menu').innerHTML=tools.map(t=>`<a href="#tool=${t.id}" style="color:${t.color}">${icon(t.icon)}<span style="color:var(--ink)">${t.name}</span></a>`).join('');
+document.getElementById('tools-menu').innerHTML=tools.map(t=>`<a href="/${t.id}" style="color:${t.color}">${icon(t.icon)}<span style="color:var(--ink)">${t.name}</span></a>`).join('');
 function setMenuOpen(open){
  const menu=document.getElementById('tools-menu');
  menu.hidden=!open;
@@ -28,13 +32,9 @@ document.addEventListener('click',e=>{if(!e.target.closest('.nav-menu')&&!e.targ
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeMenu();});
 
 function homepage(){
- main.innerHTML=`<section class="hero"><div class="eyebrow"><span></span>Less paperwork. More possibility.</div><h1>Big ideas. <span>Small PDFs.</span></h1><p>All the PDF tools you need to make work flow.<br>Convert, organize, edit, and sign. Simple as that.</p><div class="hero-checks"><span>${icon('check')} Free to use</span><span>${icon('check')} No sign-up needed</span><span>${icon('check')} Files stay on your device</span></div></section>
- <section class="container tool-section" id="all-tools"><div class="section-heading"><div><h2>Your everyday PDF toolkit</h2><p>Pick a tool. Get it done. Get on with your day.</p></div><label class="search">${icon('search')}<input id="tool-search" type="search" placeholder="Find a PDF tool…" aria-label="Search PDF tools"></label></div><div class="filters" role="group" aria-label="Tool categories">${['All tools','Organize','Convert','Edit & sign','Optimize','Security'].map((name,i)=>`<button class="filter ${i===0?'active':''}" data-category="${name}" aria-pressed="${i===0}">${name}</button>`).join('')}</div><div class="tool-grid" id="tool-grid"></div><p class="tool-footnote">${icon('shield-check')} Your documents are processed locally. No uploads, no waiting in line.</p></section>
- <section class="how" id="how-it-works"><div class="container"><div class="center-heading"><h2>From to-do to done. In three steps.</h2><p>A smoother way to work with your documents.</p></div><div class="steps"><div class="step"><h3><span class="step-number">01</span> Choose your tool</h3><p>Find the right tool for the task,<br>from a quick conversion to a final signature.</p></div><div class="step"><h3><span class="step-number">02</span> Make it yours</h3><p>Drop in your files, preview your pages,<br>and adjust a few simple settings.</p></div><div class="step"><h3><span class="step-number">03</span> Download. And done.</h3><p>Save your finished file to your device.<br>Ready for whatever comes next.</p></div></div></div></section>
- <section class="container privacy-section" id="privacy"><div class="privacy-panel"><div class="privacy-copy"><div class="eyebrow">Your documents, your control</div><h2>Your files are your business.</h2><p>Contracts, invoices, or that very important first draft. Your documents stay in your browser, so you can get to work without handing them over.</p></div><div class="privacy-facts"><span>${icon('hard-drive')} Processed on your device</span><span>${icon('user-round-check')} No account required</span><span>${icon('lock-keyhole')} No document storage</span></div></div></section>
- <section class="faq-section"><h2>A few things you might be wondering</h2><details><summary>Is PDFTech free to use?</summary><p>Yes. All ${tools.length} tools are free, with no account or subscription required. You can process files up to 50 MB each, with a maximum of 100 MB per task. PDFs can contain up to 500 pages; image conversion and compression support up to 100 pages per task.</p></details><details><summary>Where do my files go?</summary><p>They stay on your device. PDFTech processes document files in your browser and never sends them to a server. Your current files and results are cleared when you leave the tool or refresh the page.</p></details><details><summary>Can I use PDFTech on my phone?</summary><p>Yes. Open PDFTech in a modern browser on your phone, tablet, or computer. Larger documents can take longer on devices with less memory.</p></details><details><summary>Which files and PDF features are supported?</summary><p>Use standard, unprotected PDFs or JPG and PNG images. Text editing adds new text without changing existing content. Drawn signatures are visual signatures. PDF to Text extracts selectable text; OCR is available as a separate tool for English scans. Compression converts pages to images, so searchable text, links, forms, and original digital signatures may be lost. Office conversion uses a local browser engine and requires an HTTPS host with cross-origin isolation headers. It needs more memory than basic tools.</p></details></section>`;
+ main.innerHTML=homeMarkup();
  let category='All tools';const search=document.getElementById('tool-search');
- const update=()=>{const q=search.value.trim().toLowerCase();const found=tools.filter(t=>(category==='All tools'||t.category===category)&&`${t.name} ${t.desc}`.toLowerCase().includes(q));document.getElementById('tool-grid').innerHTML=found.length?found.map(t=>`<a class="tool-card" href="#tool=${t.id}" style="${style(t)}"><div class="tool-icon">${icon(t.icon)}</div><div><h3>${t.name}${t.popular?'<span class="popular">Popular</span>':''}</h3><p>${t.desc}</p></div></a>`).join(''):`<div class="empty-search"><strong>No tools found</strong><p>Try “merge,” “convert,” or choose another category.</p><button class="button secondary" id="reset-search">Show all tools</button></div>`;refreshIcons();document.getElementById('reset-search')?.addEventListener('click',()=>{search.value='';category='All tools';setCategory();update();});};
+ const update=()=>{const q=search.value.trim().toLowerCase();const found=tools.filter(t=>(category==='All tools'||t.category===category)&&`${t.name} ${t.desc}`.toLowerCase().includes(q));document.getElementById('tool-grid').innerHTML=found.length?found.map(t=>`<a class="tool-card" href="/${t.id}" style="${style(t)}"><div class="tool-icon">${icon(t.icon)}</div><div><h3>${t.name}${t.popular?'<span class="popular">Popular</span>':''}</h3><p>${t.desc}</p></div></a>`).join(''):`<div class="empty-search"><strong>No tools found</strong><p>Try “merge,” “convert,” or choose another category.</p><button class="button secondary" id="reset-search">Show all tools</button></div>`;refreshIcons();document.getElementById('reset-search')?.addEventListener('click',()=>{search.value='';category='All tools';setCategory();update();});};
  const setCategory=()=>document.querySelectorAll('.filter').forEach(b=>{b.classList.toggle('active',b.dataset.category===category);b.setAttribute('aria-pressed',String(b.dataset.category===category));});
  document.querySelectorAll('.filter').forEach(b=>b.onclick=()=>{category=b.dataset.category;setCategory();update();});search.oninput=update;update();
 }
@@ -68,7 +68,8 @@ function settings(){
 function workspace(){
  disposeSignatureEditor?.();disposeSignatureEditor=null;
  const t=state.tool;const busy=state.phase==='processing'||state.phase==='loading';
- main.innerHTML=`<section class="workspace" style="${style(t)}"><div class="breadcrumbs"><a href="#all-tools">All tools</a>${icon('chevron-right')}<span>${t.name}</span></div><div class="tool-title"><div class="tool-icon">${icon(t.icon)}</div><h1>${t.name}</h1><p>${t.intro}</p></div><div class="workflow-steps"><span class="${state.phase==='choose'||state.phase==='loading'?'active':''}"><b>1</b> Choose files</span><span class="${state.phase==='configure'||state.phase==='processing'?'active':''}"><b>2</b> ${t.id==='merge-pdf'?'Arrange & merge':'Make it yours'}</span><span class="${state.phase==='done'?'active':''}"><b>3</b> Download</span></div><div id="error-container">${state.error?`<div class="error" role="alert">${esc(state.error)}</div>`:''}</div><div id="tool-content"></div><input type="file" id="file-input" ${t.id==='scan-to-pdf'?'capture="environment"':''} ${t.multiple?'multiple':''} accept="${acceptedInput[t.input]||(t.image?'image/jpeg,image/png,.jpg,.jpeg,.png':'application/pdf,.pdf')}" hidden><p class="local-note">${icon('lock-keyhole')} Your files stay on your device. Nothing is uploaded.</p><div class="tool-help"><div><h3>Choose your files</h3><p>${t.input&&t.input!=='pdf'?'Supported files shown in the file picker':t.image?'JPG and PNG images':'Unprotected PDF files'}, up to 50 MB each. Maximum 100 MB per task.</p></div><div><h3>You’re in control</h3><p>Preview your pages and adjust the settings before saving your result.</p></div><div><h3>Ready when you are</h3><p>Download directly to your device. No account, subscription, or upload required.</p></div></div></section>`;
+ main.innerHTML=`<section class="workspace" style="${style(t)}"><nav class="breadcrumbs" aria-label="Breadcrumb"><a href="/">PDFTech</a>${icon('chevron-right')}<span aria-current="page">${t.name}</span></nav><div class="tool-title"><div class="tool-icon">${icon(t.icon)}</div><h1>${t.name}</h1><p>${t.intro}</p></div><div class="workflow-steps"><span class="${state.phase==='choose'||state.phase==='loading'?'active':''}"><b>1</b> Choose files</span><span class="${state.phase==='configure'||state.phase==='processing'?'active':''}"><b>2</b> ${t.id==='merge-pdf'?'Arrange & merge':'Make it yours'}</span><span class="${state.phase==='done'?'active':''}"><b>3</b> Download</span></div><div id="error-container">${state.error?`<div class="error" role="alert">${esc(state.error)}</div>`:''}</div><div id="tool-content"></div><input type="file" id="file-input" ${t.id==='scan-to-pdf'?'capture="environment"':''} ${t.multiple?'multiple':''} accept="${acceptedInput[t.input]||(t.image?'image/jpeg,image/png,.jpg,.jpeg,.png':'application/pdf,.pdf')}" hidden><p class="local-note">${icon('lock-keyhole')} Your files stay on your device. Nothing is uploaded.</p><div class="tool-help"><div><h2>Choose your files</h2><p>${t.input&&t.input!=='pdf'?'Supported files shown in the file picker':t.image?'JPG and PNG images':'Unprotected PDF files'}, up to 50 MB each. Maximum 100 MB per task.</p></div><div><h2>You’re in control</h2><p>Preview your pages and adjust the settings before saving your result.</p></div><div><h2>Ready when you are</h2><p>Download directly to your device. No account, subscription, or upload required.</p></div></div></section>`;
+ main.insertAdjacentHTML('beforeend',toolContent(t));
  const content=document.getElementById('tool-content');
  if(state.phase==='choose'){
   content.innerHTML=`<div class="dropzone" id="dropzone"><div class="dropzone-inner">${icon('cloud-upload').replace('<i ','<i class="drop-icon" ')}<button class="button" id="choose-files">${icon('plus')} Choose files</button><p>or drag and drop ${t.input&&t.input!=='pdf'?'supported files':t.image?'images':'PDF files'} here</p><p class="file-note">${t.input&&t.input!=='pdf'?'Supported formats':t.image?'JPG and PNG':'PDF'} · up to 50 MB per file</p></div></div>`;
@@ -134,37 +135,40 @@ async function run(){
   if(token!==generation)return{status:'cancelled'};state.result={...result,url:URL.createObjectURL(result.blob)};state.phase='done';workspace();return{status:'complete',filename:result.name,bytes:result.blob.size,downloadUrl:state.result.url};
  }catch(e){if(token!==generation)return{status:'cancelled'};state.phase='configure';state.error=e.message||'Something went wrong. Try a smaller or different file.';workspace();return{status:'error',message:state.error};}
 }
-const homeSeo={"title":"PDFTech — Free PDF Tools: Merge, Compress, Convert & Sign","description":"Free PDF tools to merge, split, compress, convert, rotate, watermark and sign PDFs. Process documents privately in your browser with PDFTech. No sign-up required.","keywords":"PDFTech, PDF Tech, free PDF tools, merge PDF, split PDF, compress PDF, JPG to PDF, PDF to JPG, add text to PDF, sign PDF, organize PDF, rotate PDF, watermark PDF, PDF page numbers, PDF to text"};
-const toolKeywords={
- 'compress-pdf':'compress PDF, reduce PDF size, PDF compressor',
- 'merge-pdf':'merge PDF, combine PDF files, PDF merger',
- 'jpg-to-pdf':'JPG to PDF, PNG to PDF, image to PDF converter',
- 'edit-pdf':'add text to PDF, write on PDF, PDF text overlay',
- 'sign-pdf':'sign PDF, draw PDF signature, add signature to PDF',
- 'pdf-to-jpg':'PDF to JPG, PDF to image, convert PDF pages to JPG',
- 'split-pdf':'split PDF, extract PDF pages, save selected PDF pages',
- 'organize-pdf':'organize PDF, reorder PDF pages, remove PDF pages',
- 'rotate-pdf':'rotate PDF, rotate PDF pages, change PDF orientation',
- 'watermark-pdf':'watermark PDF, add text watermark to PDF',
- 'number-pdf':'PDF page numbers, add page numbers to PDF, number PDF pages',
- 'pdf-to-text':'PDF to text, extract selectable PDF text, PDF to TXT'
-};
 function updateSeo(tool){
- const title=tool?`${tool.name} Online Free — PDFTech`:homeSeo.title;
- const description=tool?`${tool.intro} Free with PDFTech, right in your browser. Your files stay on your device. No sign-up required.`:homeSeo.description;
- const keywords=tool?`PDFTech, PDF Tech, ${toolKeywords[tool.id]||tool.name}`:homeSeo.keywords;
+ const title=tool?toolInfo(tool).title:homeTitle;
+ const description=tool?toolInfo(tool).description:homeDescription;
  document.title=title;
- for(const [attribute,key,content] of [['name','description',description],['name','keywords',keywords],['property','og:title',title],['property','og:description',description],['name','twitter:title',title],['name','twitter:description',description]]){
-  document.head.querySelector(`meta[${attribute}="${key}"]`).setAttribute('content',content);
+ let schema=document.getElementById('page-schema');
+ if(!schema){schema=document.createElement('script');schema.id='page-schema';schema.type='application/ld+json';document.head.append(schema);}
+ schema.textContent=jsonLd(tool?toolSchema(tool):siteSchema);
+ const url='https://pdftech.in/'+(tool?tool.id:'');
+ document.querySelector('link[rel="canonical"]').href=url;
+ document.querySelector('meta[property="og:url"]').content=url;
+ for(const [attribute,key,content] of [['name','description',description],['property','og:title',title],['property','og:description',description],['name','twitter:title',title],['name','twitter:description',description]]){
+  document.head.querySelector(`meta[${attribute}="${key}"]`)?.setAttribute('content',content);
  }
+ window.dispatchEvent(new window.Event('pdftech:pageview'));
 }
 
 function route(){
- const hash=location.hash,match=hash.match(/^#tool=([a-z0-9-]+)$/),tool=match&&tools.find(t=>t.id===match[1]);
+ const legacy=location.hash.match(/^#tool=([a-z0-9-]+)$/);
+ if(legacy&&tools.some(t=>t.id===legacy[1]))window.history.replaceState(null,'','/'+legacy[1]);
+ else if(/^\/dist(?:\/index.html)?\/?$/.test(location.pathname))window.history.replaceState(null,'','/'+location.search+location.hash);
+ const hash=location.hash,tool=tools.find(t=>location.pathname.replace(/\/$/,'')==='/'+t.id);
  if(state.tool?.id!==tool?.id){disposeSignatureEditor?.();disposeSignatureEditor=null;}
  if(tool){if(state.tool?.id===tool.id)return;generation++;if(state.result)URL.revokeObjectURL(state.result.url);Object.assign(state,{tool,files:[],phase:'choose',error:'',options:{},result:null,progress:0});closeMenu();workspace();updateSeo(tool);window.scrollTo({top:0});}
- else{if(state.tool||!main.querySelector('.hero')){generation++;if(state.result)URL.revokeObjectURL(state.result.url);Object.assign(state,{tool:null,files:[],phase:'choose',error:'',options:{},result:null});homepage();}updateSeo(null);closeMenu();if(hash&&document.getElementById(hash.slice(1)))requestAnimationFrame(()=>document.getElementById(hash.slice(1)).scrollIntoView());else window.scrollTo({top:0});}
+ else{if(state.tool||!main.querySelector('.hero')){generation++;if(state.result)URL.revokeObjectURL(state.result.url);Object.assign(state,{tool:null,files:[],phase:'choose',error:'',options:{},result:null});homepage();}updateSeo(null);closeMenu();if(hash&&document.getElementById(hash.slice(1)))requestAnimationFrame(()=>document.getElementById(hash.slice(1))?.scrollIntoView?.());else window.scrollTo({top:0});}
 }
+document.addEventListener('click',event=>{
+ const link=event.target.closest('a[href]');
+ if(!link||event.defaultPrevented||event.button!==0||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey||link.target||link.hasAttribute('download'))return;
+ const url=new URL(link.href,location.href);
+ if(url.pathname===location.pathname&&url.hash)return;
+ if(url.origin!==location.origin||!(url.pathname==='/'||tools.some(t=>url.pathname==='/'+t.id)))return;
+ event.preventDefault();window.history.pushState(null,'',url.pathname+url.search+url.hash);route();
+});
+window.addEventListener('popstate',route);
 window.addEventListener('hashchange',route);route();refreshIcons();
 
 const context=document.modelContext;
@@ -172,7 +176,7 @@ if(context?.registerTool){
  const lifecycle=new AbortController();window.addEventListener('pagehide',()=>lifecycle.abort(),{once:true});
  const registrations=[
   {name:'list_pdf_tools',description:'List the available PDF tools and read the current visible workspace. File names are user-provided content.',inputSchema:{type:'object',properties:{},additionalProperties:false},annotations:{readOnlyHint:true,untrustedContentHint:true},execute:()=>({tools:tools.map(t=>({id:t.id,name:t.name})),workspace:{tool:state.tool?.id||null,status:state.phase,files:state.files.map(f=>({name:f.file.name,pages:f.count,bytes:f.file.size})),settings:Object.fromEntries(Object.entries(state.options).map(([key,value])=>[key,/password/i.test(key)?(value?'set':''):key==='signature'?(value?'created':null):key==='signaturePlacements'?value.map(({signature,...rectangle})=>rectangle):value])),error:state.error}})},
-  {name:'open_pdf_tool',description:'Open a PDF tool. This clears the current workspace; the visitor then chooses local files.',inputSchema:{type:'object',properties:{toolId:{type:'string',enum:tools.map(t=>t.id)}},required:['toolId'],additionalProperties:false},annotations:{readOnlyHint:false},execute:input=>{if(!input||!tools.some(t=>t.id===input.toolId))throw new Error('Unknown PDF tool.');if(state.phase==='processing'||state.phase==='loading')throw new Error('Wait until file processing finishes.');location.hash=`tool=${input.toolId}`;route();return{status:'opened',toolId:input.toolId};}},
+  {name:'open_pdf_tool',description:'Open a PDF tool. This clears the current workspace; the visitor then chooses local files.',inputSchema:{type:'object',properties:{toolId:{type:'string',enum:tools.map(t=>t.id)}},required:['toolId'],additionalProperties:false},annotations:{readOnlyHint:false},execute:input=>{if(!input||!tools.some(t=>t.id===input.toolId))throw new Error('Unknown PDF tool.');if(state.phase==='processing'||state.phase==='loading')throw new Error('Wait until file processing finishes.');window.history.pushState(null,'','/'+input.toolId);route();return{status:'opened',toolId:input.toolId};}},
   {name:'process_selected_pdf_files',description:'Process the files the visitor has selected, using the visible settings, and create a downloadable result. Requires a configured workspace.',inputSchema:{type:'object',properties:{},additionalProperties:false},annotations:{readOnlyHint:false,untrustedContentHint:true},execute:input=>{if(input&&Object.keys(input).length)throw new Error('This tool takes no settings. Configure the visible workspace first.');return run();}}
  ];
  for(const tool of registrations)try{Promise.resolve(context.registerTool(tool,{signal:lifecycle.signal})).catch(()=>{});}catch{}
