@@ -9,7 +9,7 @@ import { signatureEditor } from './signature-editor.js';
 
 const main=document.getElementById('main');
 const state={tool:null,files:[],phase:'choose',error:'',options:{},progress:0,message:'',result:null};
-let generation=0,toastTimer,disposeSignatureEditor;
+let generation=0,toastTimer,disposeSignatureEditor,homepageInitialized=false;
 const esc=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const icon=name=>`<i data-lucide="${name}"></i>`;
 const style=t=>`--color:${t.color};--tint:${t.tint}`;
@@ -32,6 +32,7 @@ document.addEventListener('click',e=>{if(!e.target.closest('.nav-menu')&&!e.targ
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeMenu();});
 
 function homepage(){
+ homepageInitialized=true;
  main.innerHTML=homeMarkup();
  let category='All tools';const search=document.getElementById('tool-search');
  const update=()=>{const q=search.value.trim().toLowerCase();const found=tools.filter(t=>(category==='All tools'||t.category===category)&&`${t.name} ${t.desc}`.toLowerCase().includes(q));document.getElementById('tool-grid').innerHTML=found.length?found.map(t=>`<a class="tool-card" href="/${t.id}" style="${style(t)}"><div class="tool-icon">${icon(t.icon)}</div><div><h3>${t.name}${t.popular?'<span class="popular">Popular</span>':''}</h3><p>${t.desc}</p></div></a>`).join(''):`<div class="empty-search"><strong>No tools found</strong><p>Try “merge,” “convert,” or choose another category.</p><button class="button secondary" id="reset-search">Show all tools</button></div>`;refreshIcons();document.getElementById('reset-search')?.addEventListener('click',()=>{search.value='';category='All tools';setCategory();update();});};
@@ -158,7 +159,7 @@ function route(){
  const hash=location.hash,tool=tools.find(t=>location.pathname.replace(/\/$/,'')==='/'+t.id);
  if(state.tool?.id!==tool?.id){disposeSignatureEditor?.();disposeSignatureEditor=null;}
  if(tool){if(state.tool?.id===tool.id)return;generation++;if(state.result)URL.revokeObjectURL(state.result.url);Object.assign(state,{tool,files:[],phase:'choose',error:'',options:{},result:null,progress:0});closeMenu();workspace();updateSeo(tool);window.scrollTo({top:0});}
- else{if(state.tool||!main.querySelector('.hero')){generation++;if(state.result)URL.revokeObjectURL(state.result.url);Object.assign(state,{tool:null,files:[],phase:'choose',error:'',options:{},result:null});homepage();}updateSeo(null);closeMenu();if(hash&&document.getElementById(hash.slice(1)))requestAnimationFrame(()=>document.getElementById(hash.slice(1))?.scrollIntoView?.());else window.scrollTo({top:0});}
+ else{if(state.tool||!homepageInitialized||!main.querySelector('.hero')){generation++;if(state.result)URL.revokeObjectURL(state.result.url);Object.assign(state,{tool:null,files:[],phase:'choose',error:'',options:{},result:null});homepage();}updateSeo(null);closeMenu();if(hash&&document.getElementById(hash.slice(1)))requestAnimationFrame(()=>document.getElementById(hash.slice(1))?.scrollIntoView?.());else window.scrollTo({top:0});}
 }
 document.addEventListener('click',event=>{
  const link=event.target.closest('a[href]');
