@@ -33,7 +33,9 @@ for(const file of ['robots.txt','dist/robots.txt'])writeFileSync(file,robots);
 const llms='# PDFTech\n\n> Free browser-based PDF and document tools. File contents are processed locally by the implemented tools. Engine assets may download; optional consented analytics is separate.\n\n## Public information\n'+['about','contact','privacy-policy','terms','faq','blog'].map(path=>'- ['+path+']('+origin+'/'+path+')').join('\n')+'\n\n## Tools\n'+tools.map(t=>'- ['+t.name+']('+origin+'/'+t.id+'): '+toolInfo(t).intro).join('\n')+'\n\n## Limits\n50 MB per file; 100 MB and 30 files per task; ordinary PDFs up to 500 pages. Image processing has a 100-page and cumulative pixel limit. OCR is English-only. Compression can rasterize pages; Word export does not preserve layout; signatures are visual. Office conversion requires cross-origin isolation and sufficient memory.\n\nThis file is an experimental discovery aid and does not guarantee AI indexing or citations.\n';
 for(const file of ['llms.txt','dist/llms.txt'])writeFileSync(file,llms);
 const aliases=['/dist / 301','/dist/ / 301','/dist/index.html / 301','/index.html / 301'];
-for(const path of paths.filter(Boolean)){aliases.push('/'+path+'/ /'+path+' 301','/'+path+'/index.html /'+path+' 301','/'+path+' /'+path+'/index.html 200');}
+// Worker assets.html_handling resolves clean paths. Rewriting to index.html here
+// would make its HTML normalizer redirect back to the same clean URL in a loop.
+for(const path of paths.filter(Boolean)){aliases.push('/'+path+'/ /'+path+' 301','/'+path+'/index.html /'+path+' 301');}
 writeFileSync('dist/_redirects',aliases.join('\n')+'\n');
 writeFileSync('dist/404.html',renderPage(template,{path:'404',title:'Page not found | PDFTech',description:'This PDFTech page could not be found. Browse the PDF tools or read a document guide.',noindex:true,content:'<article class="info-page"><h1>Page not found</h1><p>The requested page does not exist.</p><p><a href="/">Go to PDFTech</a> · <a href="/blog">Read the blog</a> · <a href="/#all-tools">Find a PDF tool</a></p></article>'}));
 copyFileSync('src/.htaccess','dist/.htaccess');

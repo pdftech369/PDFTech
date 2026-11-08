@@ -70,6 +70,10 @@ test('all canonical pages have valid metadata, content, structured data and inte
  assert.ok(!urls.includes(base+'/404'));
  assert.match(read('dist/404.html'),/noindex,follow/);
  assert.match(read('dist/contact/index.html'),/pdftechsupport@gmail\.com/);
+ const hosting=JSON.parse(read('wrangler.jsonc'));
+ assert.equal(hosting.assets.directory,'./dist');
+ assert.equal(hosting.assets.html_handling,'drop-trailing-slash');
+ assert.doesNotMatch(read('dist/_redirects'),/\/index\.html 200/,'native Worker HTML routing must not redirect an internal index rewrite back to itself');
 });
 
 test('direct refresh, canonical aliases, content types and real 404 status',async t=>{
