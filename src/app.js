@@ -6,6 +6,10 @@ const inspectFile=async(...args)=>(await import('./pdf-engine.js')).inspectFile(
 const thumbnail=async(...args)=>(await import('./pdf-engine.js')).thumbnail(...args);
 const processTool=async(...args)=>(await import('./pdf-engine.js')).processTool(...args);
 import { signatureEditor } from './signature-editor.js';
+import { flipkartWorkspace } from './flipkart-ui.js';
+import { storeSelectedFiles } from './upload-storage.js';
+const loadRendered=async(...args)=>(await import('./pdf-engine.js')).loadRendered(...args);
+let disposeFlipkart=null;
 
 const main=document.getElementById('main');
 const state={tool:null,files:[],phase:'choose',error:'',options:{},progress:0,message:'',result:null};
@@ -15,20 +19,20 @@ const icon=name=>`<i data-lucide="${name}"></i>`;
 const style=t=>`--color:${t.color};--tint:${t.tint}`;
 function refreshIcons(){createIcons({icons,attrs:{'aria-hidden':'true','stroke-width':1.8}});}
 function toast(text){const el=document.getElementById('toast');el.textContent=text;el.hidden=false;clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.hidden=true,3500);}
-document.getElementById('tools-menu').innerHTML=tools.map(t=>`<a href="/${t.id}" style="color:${t.color}">${icon(t.icon)}<span style="color:var(--ink)">${t.name}</span></a>`).join('');
-function setMenuOpen(open){
- const menu=document.getElementById('tools-menu');
- menu.hidden=!open;
- menu.classList.toggle('mobile-open',open);
- document.getElementById('tools-menu-button').setAttribute('aria-expanded',String(open));
- const mobile=document.getElementById('mobile-menu');
- mobile.setAttribute('aria-expanded',String(open));
- mobile.setAttribute('aria-label',open?'Close tool menu':'Open tool menu');
+for(const kind of ['tools','shipping'])document.getElementById(kind+'-menu').innerHTML=tools.filter(t=>(t.category==='Shipping labels')===(kind==='shipping')).map(t=>`<a href="/${t.id}" style="color:${t.color}">${icon(t.icon)}<span style="color:var(--ink)">${t.name}</span></a>`).join('');
+function closeMenu(){
+ for(const kind of ['tools','shipping']){document.getElementById(kind+'-menu').hidden=true;document.getElementById(kind+'-menu').classList.remove('mobile-open');document.getElementById(kind+'-menu-button').setAttribute('aria-expanded','false');}
+ for(const id of ['mobile-menu','mobile-shipping'])document.getElementById(id).setAttribute('aria-expanded','false');
+ document.getElementById('mobile-menu').setAttribute('aria-label','Open tool menu');
 }
-function closeMenu(){setMenuOpen(false);}
-for(const id of ['tools-menu-button','mobile-menu'])document.getElementById(id).onclick=()=>setMenuOpen(document.getElementById('tools-menu').hidden);
-document.getElementById('tools-menu').addEventListener('click',event=>{if(event.target.closest('a'))closeMenu();});
-document.addEventListener('click',e=>{if(!e.target.closest('.nav-menu')&&!e.target.closest('#mobile-menu')&&!e.target.closest('#tools-menu'))closeMenu();});
+for(const [id,kind] of [['tools-menu-button','tools'],['mobile-menu','tools'],['shipping-menu-button','shipping'],['mobile-shipping','shipping']])document.getElementById(id).onclick=()=>{
+ const menu=document.getElementById(kind+'-menu'),open=menu.hidden;closeMenu();menu.hidden=!open;menu.classList.toggle('mobile-open',open);
+ document.getElementById(kind+'-menu-button').setAttribute('aria-expanded',String(open));
+ document.getElementById(kind==='tools'?'mobile-menu':'mobile-shipping').setAttribute('aria-expanded',String(open));
+ if(kind==='tools')document.getElementById('mobile-menu').setAttribute('aria-label',open?'Close tool menu':'Open tool menu');
+};
+for(const kind of ['tools','shipping'])document.getElementById(kind+'-menu').addEventListener('click',event=>{if(event.target.closest('a'))closeMenu();});
+document.addEventListener('click',e=>{if(!e.target.closest('.nav-menu,.tools-menu,#mobile-menu,#mobile-shipping'))closeMenu();});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeMenu();});
 
 function homepage(){
@@ -67,9 +71,15 @@ function settings(){
  return html;
 }
 function workspace(){
+ disposeFlipkart?.();disposeFlipkart=null;
+ if(state.tool.id==='flipkart-label-cropper'){
+  disposeFlipkart=flipkartWorkspace(main,{state,inspectFile,processTool,loadRendered,rerender:()=>{if(state.tool?.id==='flipkart-label-cropper')workspace();}});
+  main.insertAdjacentHTML('beforeend',toolContent(state.tool));
+  return;
+ }
  disposeSignatureEditor?.();disposeSignatureEditor=null;
  const t=state.tool;const busy=state.phase==='processing'||state.phase==='loading';
- main.innerHTML=`<section class="workspace" style="${style(t)}"><nav class="breadcrumbs" aria-label="Breadcrumb"><a href="/">PDFTech</a>${icon('chevron-right')}<span aria-current="page">${t.name}</span></nav><div class="tool-title"><div class="tool-icon">${icon(t.icon)}</div><h1>${t.name}</h1><p>${t.intro}</p></div><div class="workflow-steps"><span class="${state.phase==='choose'||state.phase==='loading'?'active':''}"><b>1</b> Choose files</span><span class="${state.phase==='configure'||state.phase==='processing'?'active':''}"><b>2</b> ${t.id==='merge-pdf'?'Arrange & merge':'Make it yours'}</span><span class="${state.phase==='done'?'active':''}"><b>3</b> Download</span></div><div id="error-container">${state.error?`<div class="error" role="alert">${esc(state.error)}</div>`:''}</div><div id="tool-content"></div><input type="file" id="file-input" ${t.id==='scan-to-pdf'?'capture="environment"':''} ${t.multiple?'multiple':''} accept="${acceptedInput[t.input]||(t.image?'image/jpeg,image/png,.jpg,.jpeg,.png':'application/pdf,.pdf')}" hidden><p class="local-note">${icon('lock-keyhole')} Your files stay on your device. Nothing is uploaded.</p><div class="tool-help"><div><h2>Choose your files</h2><p>${t.input&&t.input!=='pdf'?'Supported files shown in the file picker':t.image?'JPG and PNG images':'Unprotected PDF files'}, up to 50 MB each. Maximum 100 MB per task.</p></div><div><h2>You’re in control</h2><p>Preview your pages and adjust the settings before saving your result.</p></div><div><h2>Ready when you are</h2><p>Download directly to your device. No account, subscription, or upload required.</p></div></div></section>`;
+ main.innerHTML=`<section class="workspace" style="${style(t)}"><nav class="breadcrumbs" aria-label="Breadcrumb"><a href="/">PDFTech</a>${icon('chevron-right')}<span aria-current="page">${t.name}</span></nav><div class="tool-title"><div class="tool-icon">${icon(t.icon)}</div><h1>${t.name}</h1><p>${t.intro}</p></div><div class="workflow-steps"><span class="${state.phase==='choose'||state.phase==='loading'?'active':''}"><b>1</b> Choose files</span><span class="${state.phase==='configure'||state.phase==='processing'?'active':''}"><b>2</b> ${t.id==='merge-pdf'?'Arrange & merge':'Make it yours'}</span><span class="${state.phase==='done'?'active':''}"><b>3</b> Download</span></div><div id="error-container">${state.error?`<div class="error" role="alert">${esc(state.error)}</div>`:''}</div><div id="tool-content"></div><input type="file" id="file-input" ${t.id==='scan-to-pdf'?'capture="environment"':''} ${t.multiple?'multiple':''} accept="${acceptedInput[t.input]||(t.image?'image/jpeg,image/png,.jpg,.jpeg,.png':'application/pdf,.pdf')}" hidden><p class="local-note">${icon('lock-keyhole')} Your files are processed in your browser. Server storage is disabled.</p><div class="tool-help"><div><h2>Choose your files</h2><p>${t.input&&t.input!=='pdf'?'Supported files shown in the file picker':t.image?'JPG and PNG images':'Unprotected PDF files'}, up to 50 MB each. Maximum 100 MB per task.</p></div><div><h2>You’re in control</h2><p>Preview your pages and adjust the settings before saving your result.</p></div><div><h2>Ready when you are</h2><p>Download directly to your device. No account or subscription required.</p></div></div></section>`;
  main.insertAdjacentHTML('beforeend',toolContent(t));
  const content=document.getElementById('tool-content');
  if(state.phase==='choose'){
@@ -89,7 +99,7 @@ function workspace(){
   if(t.id==='sign-pdf')disposeSignatureEditor=signatureEditor(document.getElementById('signature-editor'),state.files[0],state.options);
   renderThumbnails(generation);
  }else if(state.phase==='done'){
-  content.innerHTML=`<div class="result">${icon('check').replace('<i ','<i class="success-icon" ')}<h2>Your file is ready.</h2><p>${esc(state.result.note||'One less thing on your to-do list.')}</p><div class="result-info"><span>${esc(state.result.name)}</span><span>·</span><span>${size(state.result.blob.size)}</span></div><a class="button primary" id="download" href="${state.result.url}" download="${esc(state.result.name)}">${icon('download')} Download ${esc(state.result.name.split('.').pop().toUpperCase())}</a><button class="button secondary" id="start-again">${icon('refresh-cw')} Start again</button></div>`;
+  content.innerHTML=`<div class="result">${icon('check').replace('<i ','<i class="success-icon" ')}<h2>Your file is ready.</h2><p>${esc(state.result.note||'One less thing on your to-do list.')}</p><div class="result-info"><span>${esc(state.result.name)}</span><span>·</span><span>${size(state.result.blob.size)}</span></div><a class="button primary" id="download" href="${state.result.url}" download="${esc(state.result.name)}">${icon('download')} Download ${esc(state.result.name.split('.').pop().toUpperCase())}</a>${t.id.endsWith('-label-cropper')?`<a class="button secondary" href="${state.result.url}" target="_blank" rel="noopener">Open label PDF to preview</a>`:''}<button class="button secondary" id="start-again">${icon('refresh-cw')} Start again</button></div>`;
   document.getElementById('download').onclick=()=>toast('Your download is ready. Check your downloads folder.');
   document.getElementById('start-again').onclick=()=>{URL.revokeObjectURL(state.result.url);state.result=null;state.files=[];state.options={};state.phase='choose';state.error='';workspace();};
  }
@@ -103,6 +113,7 @@ async function addFiles(list){
  const prior=state.files.slice();state.phase='loading';state.error='';workspace();
  try{
   const loaded=[];for(const f of incoming)loaded.push(await inspectFile(f,t.image,t));if(current!==generation)return;
+  await storeSelectedFiles(loaded,t.id,(_,message)=>{const title=document.getElementById('progress-title');if(title)title.textContent=message;});if(current!==generation)return;
   state.files=t.multiple?[...prior,...loaded]:loaded;state.options=defaults(t,state.files[0].count);state.phase='configure';workspace();
  }catch(e){if(current!==generation)return;state.files=prior;state.phase=prior.length?'configure':'choose';state.error=e.message||'The file could not be opened.';workspace();}
 }
@@ -157,7 +168,7 @@ function route(){
  if(legacy&&tools.some(t=>t.id===legacy[1]))window.history.replaceState(null,'','/'+legacy[1]);
  else if(/^\/dist(?:\/index.html)?\/?$/.test(location.pathname))window.history.replaceState(null,'','/'+location.search+location.hash);
  const hash=location.hash,tool=tools.find(t=>location.pathname.replace(/\/$/,'')==='/'+t.id);
- if(state.tool?.id!==tool?.id){disposeSignatureEditor?.();disposeSignatureEditor=null;}
+ if(state.tool?.id!==tool?.id){disposeSignatureEditor?.();disposeSignatureEditor=null;disposeFlipkart?.();disposeFlipkart=null;state.fkInitialized=false;state.fkAnalysis=null;state.fkSession=null;}
  if(tool){if(state.tool?.id===tool.id)return;generation++;if(state.result)URL.revokeObjectURL(state.result.url);Object.assign(state,{tool,files:[],phase:'choose',error:'',options:{},result:null,progress:0});closeMenu();workspace();updateSeo(tool);window.scrollTo({top:0});}
  else{if(state.tool||!homepageInitialized||!main.querySelector('.hero')){generation++;if(state.result)URL.revokeObjectURL(state.result.url);Object.assign(state,{tool:null,files:[],phase:'choose',error:'',options:{},result:null});homepage();}updateSeo(null);closeMenu();if(hash&&document.getElementById(hash.slice(1)))requestAnimationFrame(()=>document.getElementById(hash.slice(1))?.scrollIntoView?.());else window.scrollTo({top:0});}
 }

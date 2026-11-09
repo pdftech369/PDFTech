@@ -5,6 +5,8 @@ import { JSDOM } from 'jsdom';
 import { createCanvas, loadImage, DOMMatrix, ImageData, Path2D } from '@napi-rs/canvas';
 import { PDFDocument, StandardFonts } from 'pdf-lib';
 const dom=new JSDOM(readFileSync('src/index.html','utf8'),{url:'http://localhost/compress-pdf'}),registrations=new Map();
+const originalFetch=globalThis.fetch;
+globalThis.fetch=(url,init)=>String(url).startsWith('/api/uploads/')?Promise.resolve(Response.json({stored:true,key:'documents/'+String(url).split('/').pop()+'/test/file.bin'},{status:201})):originalFetch(url,init);
 Object.assign(globalThis,{document:dom.window.document,window:dom.window,location:dom.window.location,Element:dom.window.Element,HTMLElement:dom.window.HTMLElement,SVGElement:dom.window.SVGElement,DOMMatrix,ImageData,Path2D,requestAnimationFrame:callback=>setTimeout(callback,0)});
 window.scrollTo=()=>{};document.modelContext={registerTool:tool=>registrations.set(tool.name,tool)};
 const canvases=new WeakMap();dom.window.HTMLCanvasElement.prototype.getContext=function(){if(!canvases.has(this))canvases.set(this,createCanvas(this.width,this.height));return canvases.get(this).getContext('2d');};
@@ -30,6 +32,12 @@ test('clean paths, legacy URLs, navigation and canonical metadata',()=>{
  assert.equal(location.pathname,'/');assert.ok(document.querySelector('.hero'));
  assert.equal(document.querySelector('link[rel="canonical"]').href,'https://pdftech.in/');
  assert.equal(document.querySelectorAll('a[href^="#tool="]').length,0);
+});
+test('unavailable upload storage does not show a frontend error or block the workspace',async()=>{
+ const previous=globalThis.fetch;
+ globalThis.fetch=(url,init)=>String(url).startsWith('/api/uploads/')?Promise.resolve(Response.json({error:'R2 unavailable'},{status:503})):previous(url,init);
+ try{location.hash='tool=merge-pdf';window.dispatchEvent(new dom.window.Event('hashchange'));await document.getElementById('file-input').onchange({target:{files:[new File([pdfBytes],'storage-fallback.pdf',{type:'application/pdf'})]}});assert.ok(document.getElementById('process'));assert.equal(document.getElementById('error-container').textContent,'');}
+ finally{globalThis.fetch=previous;}
 });
 for(const tool of tools)test(`workspace: ${tool.id}`,async()=>{
  location.hash=`tool=${tool.id}`;window.dispatchEvent(new dom.window.Event('hashchange'));assert.equal(document.querySelector('h1').textContent,tool.name);

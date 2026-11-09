@@ -1,20 +1,20 @@
 # PDFTech
 
-A PDF toolkit with original branding and 103 browser-based tools. The original 12 tools remain available; 91 independently implemented additions use the same interface and source structure.
+A PDF toolkit with original branding and 106 browser-based tools. The original 12 tools remain available; 94 independently implemented additions use the same interface and source structure.
 
 ## Preview
 
 Run `npm ci`, `npm run build`, and `npm start`, then open `http://127.0.0.1:8000` in a current browser. Opening files directly using `file://` is not supported because the tools use ES modules and workers.
 
-Processing engines and OCR data are served locally. Google Fonts and the existing Google Analytics tag remain external site resources; document contents are not uploaded by PDFTech.
+Server storage is disabled in site.config.json. The optional R2 implementation is retained for later activation. Processing engines and OCR data are served locally. Google Fonts and the existing Google Analytics tag remain external site resources; server upload storage is currently disabled.
 
 ## Website
 
-The deployable website is in `dist/`. It contains only static browser assets; there is no document-processing backend, Electron runtime, database, upload endpoint or API key requirement. `scripts/serve.mjs` is a development static-file server.
+The deployable website is in `dist/`. Static browser assets are served with a Cloudflare Worker. An optional upload endpoint is included but disabled; this deployment has no R2 bucket requirement. Document conversion runs in the browser. `scripts/serve.mjs` is a static preview server; file uploads require `npm run dev:cloudflare`.
 
-`npm run build` rebuilds the site with pinned dependencies from `package-lock.json`. `node standalone.mjs` regenerates the root page. If the OCR model needs restoring, run `npm run prepare:ocr` before building. The existing `PDFTech.zip` is an older export; deploy the current `dist/` directory.
+`npm run build` rebuilds the site with pinned dependencies from `package-lock.json`. `node standalone.mjs` regenerates the root page. If the OCR model needs restoring, run `npm run prepare:ocr` before building. The existing `PDFTech.zip` is an older export; deploy the Worker with the current `dist/` assets.
 
-Publish the **contents** of `dist/` at the domain root, so tools use URLs such as `https://pdftech.in/compress-pdf`. Each tool has generated HTML with its title, description and canonical URL; the sitemap includes every tool. Include hidden `.htaccess` files when uploading to Apache, with `mod_rewrite` and `AllowOverride` enabled. The repository-root `.htaccess` also supports an existing deployment with a nested `dist/` folder. Compatible static hosts use the generated `_redirects`; other hosts must map `/tool-name` to `/tool-name/index.html` internally. Old `/dist/#tool=...` links redirect to the root and are migrated by the browser to the corresponding clean path.
+For production, deploy the Cloudflare Worker and its assets with `npx wrangler deploy`; this deployment does not require an R2 bucket because server storage is disabled. When server storage is disabled, browser-based tools also work on static hosting. See [R2 document storage setup](docs/R2-DOCUMENT-STORAGE.md). Tools use URLs such as `https://pdftech.in/compress-pdf`. Each tool has generated HTML with its title, description and canonical URL; the sitemap includes every tool. Include hidden `.htaccess` files when uploading to Apache, with `mod_rewrite` and `AllowOverride` enabled. The repository-root `.htaccess` also supports an existing deployment with a nested `dist/` folder. Compatible static hosts use the generated `_redirects`; other hosts must map `/tool-name` to `/tool-name/index.html` internally. Old `/dist/#tool=...` links redirect to the root and are migrated by the browser to the corresponding clean path.
 
 Office conversion requires HTTPS or localhost with both headers below. The build emits `dist/_headers` for compatible static hosts. On other hosts, configure equivalent response headers. Office tools show an actionable error when these headers are unavailable; other tools remain independent of Office.
 
@@ -46,3 +46,7 @@ Third-party license notices are regenerated during builds and linked in the site
 ## SEO and deployment
 
 See [SEO_AUDIT.md](SEO_AUDIT.md) for findings and validation, [SEO_IMPLEMENTATION.md](SEO_IMPLEMENTATION.md) for configuration/deployment and webmaster setup, and [CONTENT_STRATEGY.md](CONTENT_STRATEGY.md) for the prioritized editorial plan. The generated site includes 130 canonical pages, optional consent-gated analytics, informational/policy pages and a real support contact. Production deployment and indexing must be verified separately.
+
+## Shipping label croppers
+
+Amazon, Flipkart and Meesho croppers run locally with PDF.js and pdf-lib. Flipkart includes a dedicated settings panel, metadata analysis, sorting, review-order separation, uniquely matched invoices, numbering, merging, picklists, customer summaries, manual crop drawing and original/output previews. See [the Flipkart processor guide](docs/FLIPKART-PROCESSOR.md) for supported layouts, sample validation and limitations. Amazon and Meesho retain their existing crop controls. No ECropper backend, branding or compiled application code is included. Inspect all outputs and scan a test barcode before batch printing.

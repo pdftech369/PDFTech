@@ -1,6 +1,6 @@
 # PDFTech
 
-> Free browser-based PDF and document tools. File contents are processed locally by the implemented tools. Engine assets may download; optional consented analytics is separate.
+> Free browser-based PDF and document tools. Server upload storage is disabled for this deployment. Document processing runs in the browser. Engine assets may download; optional consented analytics is separate.
 
 ## Public information
 - [about](https://pdftech.in/about)
@@ -9,6 +9,29 @@
 - [terms](https://pdftech.in/terms)
 - [faq](https://pdftech.in/faq)
 - [blog](https://pdftech.in/blog)
+
+## Document guides
+- [How to crop Flipkart shipping labels, keep invoices and create picklists](https://pdftech.in/blog/flipkart-label-crop-guide): Crop Flipkart label PDFs, sort shipments, keep matched invoices and create picklists. Choose original-size, 4×6-inch or A4 output in PDFTech.
+- [How to compress a PDF for email or an upload form](https://pdftech.in/blog/how-to-compress-pdf): Reduce a PDF’s size, choose a quality setting, and check the result before submitting it.
+- [PDF compression: smaller files versus preserved content](https://pdftech.in/blog/pdf-compression-explained): Understand the difference between image-based compression and lossless optimization.
+- [How to merge PDF files in the right order](https://pdftech.in/blog/how-to-merge-pdf): Combine reports, attachments or scanned pages into one PDF in your browser.
+- [How to split a PDF and keep only the pages you need](https://pdftech.in/blog/how-to-split-pdf): Extract a chapter, application attachment or a selected page range with browser-based document processing.
+- [Four practical ways to divide a large PDF](https://pdftech.in/blog/split-pdf-workflows): Choose between selected pages, one file per page, bookmark sections and size-based splitting.
+- [How to add page numbers to a PDF](https://pdftech.in/blog/how-to-add-page-numbers): Add a consistent sequence after organizing your report, workbook or application bundle.
+- [How to turn JPG and PNG images into a PDF](https://pdftech.in/blog/jpg-to-pdf-guide): Combine photographed documents or images into a PDF with a deliberate page order and size.
+- [How to export PDF pages as JPG images](https://pdftech.in/blog/pdf-to-jpg-guide): Select pages and choose between PDFTech’s standard and high-resolution image exports.
+- [How to export PDF text to an editable Word document](https://pdftech.in/blog/pdf-to-word-guide): Create a DOCX from selectable PDF text and understand what happens to the original layout.
+- [How to scan document photos into a PDF](https://pdftech.in/blog/scan-documents-to-pdf): Capture readable pages with your camera, combine them, and add English OCR when needed.
+- [How to flatten filled PDF form fields](https://pdftech.in/blog/how-to-flatten-pdf): Make filled fields part of the page while keeping an original editable form.
+- [How to convert an Excel workbook to PDF](https://pdftech.in/blog/excel-to-pdf-guide): Prepare a spreadsheet for a fixed-page PDF and review its page breaks after conversion.
+- [How to invert PDF colors for a darker reading copy](https://pdftech.in/blog/how-to-invert-pdf-colors): Create an inverted visual copy and check how text, photographs and diagrams change.
+- [How to prepare a PDF before sharing it](https://pdftech.in/blog/prepare-pdf-for-sharing): Check page order, file size and sensitive content before sending a downloaded PDF.
+- [How PDFTech processes documents in your browser](https://pdftech.in/blog/how-pdftech-works): Learn what stays local, which engines load on demand, and what browser processing requires.
+- [How to choose an online PDF tool for your workflow](https://pdftech.in/blog/choosing-a-pdf-tool): Compare the operations, file handling and output quality you need before committing to a PDF workflow.
+- [PDFTech or Adobe Acrobat: questions to ask before choosing](https://pdftech.in/blog/pdftech-vs-adobe-acrobat): Use your document requirements to decide whether PDFTech’s browser tools meet the job.
+- [PDFTech or Smallpdf: a practical selection checklist](https://pdftech.in/blog/pdftech-vs-smallpdf): Focus on the file-handling model and output requirements that matter to your documents.
+- [PDFTech or iLovePDF: compare the workflow you need](https://pdftech.in/blog/pdftech-vs-ilovepdf): Use a representative document to assess tool behavior, limits and the final downloadable result.
+- [Compare PDF workflows by output, privacy and compatibility](https://pdftech.in/blog/compare-pdf-workflows): Build a useful comparison across PDFTech, iLovePDF, Smallpdf and Adobe Acrobat without relying on stale rankings.
 
 ## Tools
 - [Compress PDF](https://pdftech.in/compress-pdf): Reduce file size with adjustable image quality.
@@ -23,6 +46,9 @@
 - [Watermark PDF](https://pdftech.in/watermark-pdf): Add a subtle text watermark to your PDF pages.
 - [Page numbers](https://pdftech.in/number-pdf): Add page numbers to the bottom of your PDF pages.
 - [PDF to Text](https://pdftech.in/pdf-to-text): Extract selectable text into a plain text file.
+- [Amazon Label Cropper](https://pdftech.in/amazon-label-cropper): Prepare Amazon shipping labels locally for printing. Review the output before printing.
+- [Flipkart Label Cropper](https://pdftech.in/flipkart-label-cropper): Prepare Flipkart shipping labels locally for printing. Review the output before printing.
+- [Meesho Label Cropper](https://pdftech.in/meesho-label-cropper): Prepare Meesho shipping labels locally for printing. Review the output before printing.
 - [Delete pages](https://pdftech.in/delete-pages): Remove selected pages while keeping the rest.
 - [Reverse pages](https://pdftech.in/reverse-pages): Reverse the order of every page.
 - [Duplicate pages](https://pdftech.in/duplicate-pages): Append copies of the selected pages.

@@ -56,6 +56,14 @@ export async function processExtra(t,items,o,progress,{parsePages,loadRendered})
  for(const key of ['after','amount','start','digits','columns','rows'])if(t.fields?.some(f=>f[0]===key)&&!Number.isInteger(Number(o[key])))throw new Error(`${key} must be a whole number.`);
  for(const key of ['password','confirmPassword'])if(o[key]&&(String(o[key]).includes('\0')||new TextEncoder().encode(o[key]).length>127))throw new Error('Passwords must contain at most 127 UTF-8 bytes and no null characters.');
  progress(0,'Processing on your device…');
+ if(id.endsWith('-label-cropper')){
+  if(id==='flipkart-label-cropper'){
+   const {processFlipkart}=await import('./flipkart-processing.js');
+   return processFlipkart(items,o,progress,{parsePages,loadRendered});
+  }
+  const {cropShippingLabels}=await import('./shipping-labels.js');
+  return cropShippingLabels(t,first,o,progress,{parsePages,loadRendered});
+ }
  if(['protect-pdf','unlock-pdf','remove-restrictions','change-permissions','repair-pdf','linearize-pdf','lossless-compress'].includes(id)){
   const {runQpdf}=await import('./qpdf-engine.js');
   let flags=[];

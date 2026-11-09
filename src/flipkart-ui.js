@@ -1,0 +1,117 @@
+import { flipkartFields, enabled, flipkartDefaults, restoreFlipkartSettings, saveFlipkartSettings } from './flipkart-settings.js';
+import { analyzeFlipkart } from './flipkart-processing.js';
+import { parsePages } from './tools.js';
+import { storeSelectedFiles } from './upload-storage.js';
+
+const escape=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const safeStorage=()=>{try{return window.localStorage;}catch{return null;}};
+function control(field,options){
+ const [id,label,type,value,min,max]=field,v=options[id]??value;
+ if(type==='checkbox')return `<div class="fk-check"><input id="${id}" name="${id}" type="checkbox" ${enabled(v)?'checked':''}><label for="${id}">${label}</label></div>`;
+ if(type==='select')return `<div class="field"><label for="${id}">${label}</label><select id="${id}" name="${id}">${min.map(([value,text])=>`<option value="${value}" ${v===value?'selected':''}>${escape(text)}</option>`).join('')}</select></div>`;
+ if(type==='textarea')return `<div class="field"><label for="${id}">${label}</label><textarea id="${id}" name="${id}" rows="3" maxlength="200000">${escape(v)}</textarea></div>`;
+ return `<div class="field"><label for="${id}">${label}</label><input id="${id}" name="${id}" type="${type}" value="${escape(v)}" ${type==='number'?`min="${min}" max="${max}" step="any"`:''}></div>`;
+}
+function panel(tool,options){
+ const byId=new Map(tool.fields.map(f=>[f[0],f]));
+ const group=(title,ids)=>`<fieldset><legend>${title}</legend>${ids.map(id=>control(byId.get(id),options)).join('')}</fieldset>`;
+ return `<aside class="fk-settings" aria-label="Label settings"><div class="fk-panel-title"><h2>Label settings</h2><button type="button" id="fk-settings-toggle" aria-expanded="false" aria-controls="settings">Show settings</button><button type="button" id="fk-reset">Reset</button></div><p>Make every label work for your workflow.</p><form id="settings">
+ ${group('SORT LABELS',['courierSort','sellerSort','packagingSort','largeLast','multiLast','separateReview'])}
+ <div class="fk-review-input" ${enabled(options.separateReview)?'':'hidden'}>${control(byId.get('reviewIds'),options)}<label class="fk-file-import" for="fk-review-file">Import CSV / TXT list</label><input id="fk-review-file" type="file" accept=".csv,.txt" aria-label="Import review identifiers"></div>
+ ${group('INVOICE',['keepInvoice'])}
+ ${group('ON THE LABEL',['pageNumbers'])}
+ ${group('OUTPUT & PRINTING',['mergeFiles','repeatCustomers','summaryCopies','picklists','picklistInterval'])}
+ <p class="fk-note">Picklist intervals count shipment labels. Quantity does not imply multiple orders.</p>
+ <details><summary>Paper & label size</summary>${['paperLayout','labelWidth','labelHeight','orientation','printMargin'].map(id=>control(byId.get(id),options)).join('')}</details>
+ <details><summary>Crop & classification rules</summary>${['pages','cropMode','x','y','width','height','sortScope','largeKeywords','manualLabels','manualInvoices'].map(id=>control(byId.get(id),options)).join('')}<p class="fk-note">Pages applies to each file. Use “all” for every page. Manual rectangles use top-left percentages and apply to each selected page. Sorting: courier → seller → packaging → large parcels → multi-order labels; choose global scope to move flagged parcels to the end of the entire output.</p></details>
+ </form></aside>`;
+}
+function summaryMarkup(summary){
+ if(!summary)return '';
+ return `<div class="fk-stats"><span><b>${summary.labels}</b> labels</span><span><b>${summary.orders}</b> orders</span>${summary.pages!==undefined?`<span><b>${summary.pages}</b> output pages</span><span><b>${summary.picklists}</b> picklists</span>`:''}</div>
+ <p class="fk-note">${Object.entries(summary.couriers||{}).map(([name,count])=>`${escape(name)}: ${count}`).join(' · ')}</p>
+ ${summary.review?`<p>Review list: ${summary.review.matched} matched identifiers · ${summary.review.unmatched.length} unmatched · ${summary.review.duplicates} duplicate entries.</p>${summary.review.unmatched.length?`<details><summary>Unmatched identifiers</summary><p>${summary.review.unmatched.map(escape).join(', ')}</p></details>`:''}`:''}
+ ${summary.warnings?.length?`<details open class="fk-warnings"><summary>${summary.warnings.length} processing warnings</summary><ul>${summary.warnings.map(w=>`<li>${escape(w)}</li>`).join('')}</ul></details>`:''}`;
+}
+export function flipkartWorkspace(root,{state,inspectFile,processTool,loadRendered,rerender}){
+ let disposed=false,viewers=[];
+ if(!state.fkInitialized){state.options={...flipkartDefaults(),...restoreFlipkartSettings(safeStorage()),pages:'all',cropMode:'auto',labelOutput:'crop',x:'0',y:'0',width:'100',height:'50'};state.fkInitialized=true;state.fkSession={};}
+ const session=state.fkSession,active=()=>state.fkSession===session&&state.tool?.id==='flipkart-label-cropper';
+ const options=state.options,tool=state.tool,busy=['processing','loading'].includes(state.phase),done=state.phase==='done',result=state.result;
+ const render=()=>{if(!disposed)rerender();};
+ const progress=(value,message)=>{state.progress=value;state.message=message;const el=root.querySelector('#fk-progress');if(el)el.textContent=message;};
+ const analysisSummary=state.fkAnalysis?{labels:state.fkAnalysis.records.length,orders:new Set(state.fkAnalysis.records.flatMap(r=>r.orderIds)).size,couriers:Object.fromEntries([...new Set(state.fkAnalysis.records.map(r=>r.courier))].map(c=>[c,state.fkAnalysis.records.filter(r=>r.courier===c).length])),warnings:state.fkAnalysis.warnings}:null;
+ root.innerHTML=`<section class="fk-workspace"><nav class="breadcrumbs"><a href="/">PDFTech</a> / <span>Shipping labels</span> / <span>Flipkart</span></nav><div class="fk-heading"><div><span class="fk-eyebrow"><span class="fk-market-icon">F</span> SHIPPING WORKSPACE</span><h1>Flipkart Label Cropper</h1><p>Crop, organize and prepare shipping labels for your packing station.</p></div><span class="fk-local"><span class="fk-status-dot"></span> Browser-based processing</span></div><div class="fk-steps" aria-label="Processing steps"><span class="${!state.files.length?'is-current':''}"><b>01</b> Upload PDFs</span><i></i><span class="${state.files.length&&!done?'is-current':''}"><b>02</b> Customize labels</span><i></i><span class="${done?'is-current':''}"><b>03</b> Preview & download</span></div><div class="fk-layout"><div class="fk-main"><div id="error-container">${state.error?`<div class="error" role="alert">${escape(state.error)}</div>`:''}</div>
+ <section class="fk-upload ${state.files.length?'has-files':''}"><div class="fk-section-title"><h2>${done?'Your processed labels':'Upload label PDFs'}</h2>${state.files.length&&!busy&&!done?'<button id="fk-clear" class="button secondary">Clear files</button>':''}</div>
+ ${busy?`<div role="status" class="fk-loading"><span class="spinner"></span><p id="fk-progress">${escape(state.message||'Opening your PDFs…')}</p></div>`:done?`<div class="fk-result-actions"><a id="download" class="button primary" download="${escape(result.name)}" href="${result.url}">Download ${result.blob.type==='application/zip'?'ZIP':'PDF'}</a><button class="button secondary" id="fk-back">Back to settings</button></div>${summaryMarkup(result.summary)}<p>${escape(result.note)}</p>`:`<div class="dropzone" id="dropzone"><div class="dropzone-inner"><div class="fk-upload-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 16V4m-4 4 4-4 4 4M4 15v4a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-4"/></svg></div><strong>Drop your Flipkart PDFs here</strong><p>Labels with invoices, or existing cropped labels</p><button class="button primary" id="choose-files">${state.files.length?'Add files':'Browse files'}</button><p class="file-note">PDF · 50 MB each · 100 MB and 500 pages per task</p></div></div><div class="fk-files">${state.files.map((f,i)=>`<div class="file-row"><div class="file-info"><strong>${escape(f.file.name)}</strong><span>${f.count} pages · ${(f.file.size/1024).toFixed(1)} KB</span></div><button class="icon-button" data-remove="${i}" aria-label="Remove ${escape(f.file.name)}">×</button></div>`).join('')}</div>`}
+ <input type="file" id="file-input" accept="application/pdf,.pdf" multiple hidden></section>
+ ${!busy&&state.files.length?`<section class="fk-preview-section"><div class="fk-section-title"><div><span class="fk-eyebrow">${done?'READY TO PRINT':'YOUR DOCUMENT'}</span><h2>${done?'Compare & preview':'Preview your labels'}</h2></div>${!done?'<div class="fk-top-actions"><button class="button secondary" id="fk-analyze">Analyze again</button><button class="button primary" id="process">Generate labels <span aria-hidden="true">→</span></button></div>':''}</div>${done?`<div class="field"><label for="fk-output">Processed PDF</label><select id="fk-output">${result.previews.map((p,i)=>`<option value="${i}">${escape(p.name)}</option>`).join('')}</select></div>`:''}<div class="fk-previews"><div id="fk-original"></div>${done?'<div id="fk-processed"></div>':''}</div>${!done?`<div class="fk-crop-actions"><label for="fk-draw-mode">Draw on preview</label><select id="fk-draw-mode"><option value="">Preview only</option><option value="manualLabels">Add label rectangle</option><option value="manualInvoices">Add invoice rectangle</option></select><button type="button" id="fk-clear-regions">Clear manual rectangles</button></div><p class="fk-note">Draw one or more label boxes, then click Analyze labels to check the template. Rectangles apply to every selected page. For mixed layouts, process matching pages together.</p>${summaryMarkup(analysisSummary)}<div id="fk-analysis-table">${state.fkAnalysis?`<details><summary>Extracted shipment details (${state.fkAnalysis.records.length})</summary><div class="fk-table-wrap"><table><thead><tr><th>Source</th><th>Order</th><th>Courier / seller</th><th>SKU / qty</th></tr></thead><tbody>${state.fkAnalysis.records.slice(0,100).map(r=>`<tr><td>${escape(r.sourceName)} · ${r.sourcePage}</td><td>${escape(r.orderIds.join(', ')||'Unavailable')}</td><td>${escape(r.courier)}<br>${escape(r.seller)}</td><td>${r.products.map(p=>`${escape(p.sku)} × ${p.quantity??'?'}`).join('<br>')||'Unavailable'}</td></tr>`).join('')}</tbody></table></div></details>`:''}</div>`:''}</section>`:''}
+ <p class="fk-note"><a class="fk-help-link" href="/blog/flipkart-label-crop-guide">New to label cropping? Read the Flipkart guide →</a></p><p class="fk-note">Original files stay unchanged. Check all label previews and scan a test barcode before batch printing at Actual Size (100%).</p></div>${panel(tool,options)}</div></section>`;
+ const settings=root.querySelector('#settings');
+ if(busy||done)settings.querySelectorAll('input,select,textarea').forEach(el=>el.disabled=true);
+ const store=()=>saveFlipkartSettings(safeStorage(),options);
+ settings.onsubmit=e=>e.preventDefault();
+ settings.querySelectorAll('[name]').forEach(el=>el.addEventListener('input',()=>{options[el.name]=el.type==='checkbox'?String(el.checked):el.value;state.fkAnalysis=null;root.querySelector('.fk-review-input').hidden=!enabled(options.separateReview);store();}));
+ root.querySelector('#fk-settings-toggle').onclick=e=>{const panel=root.querySelector('.fk-settings'),open=panel.classList.toggle('fk-expanded');e.currentTarget.setAttribute('aria-expanded',String(open));e.currentTarget.textContent=open?'Hide settings':'Show settings';};
+ root.querySelector('#fk-reset').disabled=busy;
+ root.querySelector('#fk-review-file').disabled=busy||done;
+ root.querySelector('#fk-reset').onclick=()=>{Object.assign(options,flipkartDefaults(),{pages:'all',cropMode:'auto',labelOutput:'crop',x:'0',y:'0',width:'100',height:'50'});store();state.fkAnalysis=null;state.phase=state.files.length?'configure':'choose';render();};
+ root.querySelector('#fk-review-file').onchange=async e=>{const f=e.target.files[0];if(!f)return;if(f.size>200000){state.error='Review lists must be smaller than 200 KB.';render();return;}try{await storeSelectedFiles([{file:f}],tool.id);if(!active())return;options.reviewIds=await f.text();state.fkAnalysis=null;}catch(error){state.error=error.message;}render();};
+ async function analyze(){
+  state.error='';state.phase='processing';state.message='Analyzing shipping labels…';render();
+  try{const analysis=await analyzeFlipkart(state.files,options,progress,{parsePages,loadRendered});if(!active())return;state.fkAnalysis=analysis;}
+  catch(e){if(!active())return;state.error=e.message;state.fkAnalysis=null;}
+  state.phase='configure';rerender();
+ }
+ async function addFiles(list){
+  if(busy)return;const incoming=[...list];if(!incoming.length)return;
+  if(state.files.length+incoming.length>30||incoming.reduce((sum,f)=>sum+f.size,0)+state.files.reduce((sum,f)=>sum+f.file.size,0)>100*1024*1024){state.error='Choose up to 30 files and 100 MB per task.';render();return;}
+  state.phase='loading';state.message='Opening label PDFs…';render();
+  try{const loaded=[];for(const file of incoming)loaded.push(await inspectFile(file,false,tool));if(!active())return;if([...state.files,...loaded].reduce((n,f)=>n+f.count,0)>500)throw new Error('Choose up to 500 source pages.');await storeSelectedFiles(loaded,tool.id,progress);if(!active())return;state.files.push(...loaded);state.error='';}
+  catch(e){if(!active())return;state.error=e.message;}
+  if(state.files.length&&!state.error){await analyze();return;}
+  state.phase=state.files.length?'configure':'choose';rerender();
+ }
+ root.querySelector('#file-input').onchange=e=>addFiles(e.target.files);
+ root.querySelector('#choose-files')?.addEventListener('click',()=>root.querySelector('#file-input').click());
+ const drop=root.querySelector('#dropzone');if(drop){drop.ondragover=e=>{e.preventDefault();drop.classList.add('dragging');};drop.ondragleave=()=>drop.classList.remove('dragging');drop.ondrop=e=>{e.preventDefault();addFiles(e.dataTransfer.files);};}
+ root.querySelector('#fk-clear')?.addEventListener('click',()=>{state.files=[];state.fkAnalysis=null;state.phase='choose';render();});
+ root.querySelectorAll('[data-remove]').forEach(el=>el.onclick=()=>{state.files.splice(Number(el.dataset.remove),1);state.fkAnalysis=null;state.phase=state.files.length?'configure':'choose';render();});
+ root.querySelector('#fk-analyze')?.addEventListener('click',analyze);
+ root.querySelector('#process')?.addEventListener('click',async()=>{
+  state.phase='processing';state.error='';state.message='Analyzing and preparing your labels…';render();
+  try{const result=await processTool(tool,state.files,options,progress);if(!active())return;if(state.result)URL.revokeObjectURL(state.result.url);state.result={...result,url:URL.createObjectURL(result.blob)};state.phase='done';}
+  catch(e){if(!active())return;state.error=e.message;state.phase='configure';}rerender();
+ });
+ root.querySelector('#fk-back')?.addEventListener('click',()=>{state.phase='configure';render();});
+ root.querySelector('#fk-clear-regions')?.addEventListener('click',()=>{options.manualLabels='';options.manualInvoices='';state.fkAnalysis=null;render();});
+ if(!busy&&state.files.length){
+  let originalIndex=0;
+  const original=root.querySelector('#fk-original');
+  original.innerHTML=`<div class="field"><label for="fk-source">Original file</label><select id="fk-source">${state.files.map((f,i)=>`<option value="${i}">${escape(f.file.name)}</option>`).join('')}</select></div><div id="fk-original-view"></div>`;
+  async function showOriginal(){await viewer(root.querySelector('#fk-original-view'),state.files[originalIndex].data,'Original',!done);}
+  root.querySelector('#fk-source').onchange=e=>{originalIndex=Number(e.target.value);showOriginal();};showOriginal();
+  if(done){const show=()=>viewer(root.querySelector('#fk-processed'),result.previews[Number(root.querySelector('#fk-output').value)].data,'Processed',false);root.querySelector('#fk-output').onchange=show;show();}
+ }
+ async function viewer(host,data,title,draw){
+  if(!host)return;host.cleanupViewer?.();const token={};host.viewerToken=token;
+  host.innerHTML=`<div class="fk-viewer"><div class="fk-viewer-toolbar"><strong>${title}</strong><button type="button" data-prev aria-label="Previous ${title.toLowerCase()} page">‹</button><span data-position>Loading…</span><button type="button" data-next aria-label="Next ${title.toLowerCase()} page">›</button><label>Zoom <select data-zoom><option value="0.7">70%</option><option value="1" selected>100%</option><option value="1.5">150%</option><option value="2">200%</option></select></label></div><div class="fk-canvas-scroll"><div class="fk-canvas-wrap"><canvas aria-label="${title} PDF page"></canvas><svg class="fk-crop-overlay" aria-hidden="true"></svg></div></div><p data-view-error role="status"></p></div>`;
+  let doc,page=1,renderTask=null,resizeObserver=null;const canvas=host.querySelector('canvas'),overlay=host.querySelector('svg'),wrap=host.querySelector('.fk-canvas-wrap');
+  overlay.style.pointerEvents='none';
+  if(draw){const mode=root.querySelector('#fk-draw-mode');const update=()=>overlay.style.pointerEvents=mode.value?'auto':'none';mode.onchange=update;update();}
+  const alive=()=>!disposed&&host.isConnected&&host.viewerToken===token;
+  const cleanup=()=>{resizeObserver?.disconnect();renderTask?.cancel();doc?.destroy().catch(()=>{});};host.cleanupViewer=cleanup;viewers.push(cleanup);
+  function showBoxes(){overlay.innerHTML='';if(!draw)return;for(const [id,color] of [['manualLabels','#2379cf'],['manualInvoices','#e58a27']]){try{for(const b of JSON.parse(options[id]||'[]'))overlay.insertAdjacentHTML('beforeend',`<rect x="${Number(b.left)}%" y="${Number(b.top)}%" width="${Number(b.width)}%" height="${Number(b.height)}%" fill="${color}22" stroke="${color}" stroke-width="2"/>`);}catch{}}}
+  async function paint(){
+   try{renderTask?.cancel();if(!alive())return;const p=await doc.getPage(page),zoom=Number(host.querySelector('[data-zoom]').value),base=p.getViewport({scale:1}),view=p.getViewport({scale:Math.min(1.5,Math.max(200,Math.min(440,host.clientWidth-34))/base.width)*zoom});canvas.width=Math.ceil(view.width);canvas.height=Math.ceil(view.height);wrap.style.width=canvas.width+'px';wrap.style.height=canvas.height+'px';overlay.setAttribute('viewBox',`0 0 ${canvas.width} ${canvas.height}`);renderTask=p.render({canvasContext:canvas.getContext('2d'),viewport:view,background:'white'});await renderTask.promise;if(!alive())return;host.querySelector('[data-position]').textContent=`${page} / ${doc.numPages}`;host.querySelector('[data-prev]').disabled=page===1;host.querySelector('[data-next]').disabled=page===doc.numPages;showBoxes();}
+   catch(e){if(alive()&&e.name!=='RenderingCancelledException')host.querySelector('[data-view-error]').textContent='Preview unavailable: '+e.message;}
+  }
+  host.querySelector('[data-prev]').onclick=()=>{if(doc&&page>1){page--;paint();}};host.querySelector('[data-next]').onclick=()=>{if(doc&&page<doc.numPages){page++;paint();}};host.querySelector('[data-zoom]').onchange=paint;
+  if(draw){let start=null;const point=e=>{const b=wrap.getBoundingClientRect();return{x:Math.max(0,Math.min(100,(e.clientX-b.left)/b.width*100)),y:Math.max(0,Math.min(100,(e.clientY-b.top)/b.height*100))};};
+   overlay.onpointerdown=e=>{if(!root.querySelector('#fk-draw-mode').value)return;e.preventDefault();start=point(e);overlay.setPointerCapture(e.pointerId);};
+   overlay.onpointerup=e=>{if(!start)return;const end=point(e),b={left:Math.min(start.x,end.x),top:Math.min(start.y,end.y),width:Math.abs(start.x-end.x),height:Math.abs(start.y-end.y)};start=null;if(b.width<1||b.height<1)return;const id=root.querySelector('#fk-draw-mode').value;let list=[];try{list=JSON.parse(options[id]||'[]');}catch{}list.push(Object.fromEntries(Object.entries(b).map(([k,v])=>[k,Math.round(v*100)/100])));options[id]=JSON.stringify(list);root.querySelector('#'+id).value=options[id];state.fkAnalysis=null;showBoxes();};
+  }
+  try{doc=await loadRendered(data);if(!alive()){cleanup();return;}await paint();if(typeof ResizeObserver!=='undefined'){let width=host.clientWidth;resizeObserver=new ResizeObserver(()=>{if(width!==host.clientWidth){width=host.clientWidth;paint();}});resizeObserver.observe(host);}}catch(e){if(alive())host.querySelector('[data-view-error]').textContent='Preview unavailable: '+e.message;}
+ }
+ return ()=>{disposed=true;viewers.forEach(fn=>fn());};
+}

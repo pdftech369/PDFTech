@@ -1,3 +1,4 @@
+import { storeSelectedFiles } from './upload-storage.js';
 const loadRendered=async(...args)=>(await import('./pdf-engine.js')).loadRendered(...args);
 
 const clamp=(v,min,max)=>Math.max(min,Math.min(max,v));
@@ -72,7 +73,7 @@ export function signatureEditor(root,item,options,loadPdf=loadRendered){
  find('sign-image').onchange=async e=>{
   const file=e.target.files[0],token=++assetSequence;if(!file)return;
   try{if(!file.size||file.size>5*1024*1024)throw new Error('Use a PNG or JPG smaller than 5 MB.');const data=new Uint8Array(await file.arrayBuffer());if(!(data[0]===137&&data[1]===80&&data[2]===78&&data[3]===71)&&!(data[0]===255&&data[1]===216))throw new Error('Use a PNG or JPG image.');
-   const bitmap=await createImageBitmap(file,{imageOrientation:'from-image'});try{if(bitmap.width*bitmap.height>20000000)throw new Error('Use an image below 20 megapixels.');if(disposed||token!==assetSequence)return;const scale=Math.min(1,800/bitmap.width,400/bitmap.height),c=document.createElement('canvas');c.width=Math.max(1,Math.round(bitmap.width*scale));c.height=Math.max(1,Math.round(bitmap.height*scale));c.getContext('2d').drawImage(bitmap,0,0,c.width,c.height);installAsset(c);}finally{bitmap.close();}
+   const bitmap=await createImageBitmap(file,{imageOrientation:'from-image'});try{if(bitmap.width*bitmap.height>20000000)throw new Error('Use an image below 20 megapixels.');if(disposed||token!==assetSequence)return;await storeSelectedFiles([{file}],'sign-pdf');if(disposed||token!==assetSequence)return;const scale=Math.min(1,800/bitmap.width,400/bitmap.height),c=document.createElement('canvas');c.width=Math.max(1,Math.round(bitmap.width*scale));c.height=Math.max(1,Math.round(bitmap.height*scale));c.getContext('2d').drawImage(bitmap,0,0,c.width,c.height);installAsset(c);}finally{bitmap.close();}
   }catch(error){message(error.message);}finally{if(!disposed)e.target.value='';}
  };
  root.querySelectorAll('[data-mode]').forEach(button=>button.onclick=()=>{root.querySelectorAll('[data-panel]').forEach(panel=>panel.hidden=panel.dataset.panel!==button.dataset.mode);root.querySelectorAll('[data-mode]').forEach(b=>b.setAttribute('aria-pressed',String(b===button)));});

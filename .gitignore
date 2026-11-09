@@ -4,3 +4,6 @@ node_modules/
 .review/
 .test-output/
 .test-output-run.log
+/output/pdf/
+dist/
+.wrangler/

@@ -30,6 +30,20 @@ test('every blog has crawlable content, correct metadata and working related too
   for(const link of doc.querySelectorAll('a[href^="#"]'))assert.ok(doc.getElementById(link.hash.slice(1)),link.href);
   assert.ok(sitemap.includes(`https://pdftech.in/blog/${post.slug}</loc>`));
   assert.doesNotMatch(html,/ihatepdf|#tool=|href="\/dist\//i);
+  if(post.quickAnswer){
+   assert.equal(doc.querySelector('.blog-answer p').textContent,post.quickAnswer);
+   const graph=JSON.parse(doc.querySelector('script[type="application/ld+json"]').textContent)['@graph'];
+   const article=graph.find(node=>node['@type']==='Article');assert.equal(article.datePublished,post.datePublished);assert.equal(article.dateModified,post.dateModified);assert.equal(article.abstract,post.quickAnswer);
+   assert.equal(doc.querySelector('time').getAttribute('datetime'),post.datePublished);
+   assert.equal(doc.querySelector('meta[property="article:published_time"]').content,post.datePublished);
+   const faq=graph.find(node=>node['@type']==='FAQPage');assert.equal(faq.mainEntity.length,post.faqs.length);
+   for(const question of faq.mainEntity){assert.ok(doc.querySelector('#questions').textContent.includes(question.name));assert.ok(doc.querySelector('#questions').textContent.includes(question.acceptedAnswer.text));}
+   assert.equal(doc.querySelectorAll('.blog-comparison tbody tr').length,post.comparison.rows.length);
+   assert.ok(graph.some(node=>node['@type']==='BreadcrumbList'));
+   assert.ok(sitemap.includes(`<loc>https://pdftech.in/blog/${post.slug}</loc><lastmod>${post.dateModified.slice(0,10)}</lastmod>`));
+   assert.ok(readFileSync('dist/llms.txt','utf8').includes('https://pdftech.in/blog/'+post.slug));
+   assert.ok(new JSDOM(readFileSync('dist/flipkart-label-cropper/index.html','utf8')).window.document.querySelector(`a[href="/blog/${post.slug}"]`));
+  }
  }
  const index=new JSDOM(readFileSync('dist/blog/index.html','utf8')).window.document;
  assert.equal(index.querySelectorAll('.blog-card').length,posts.length);

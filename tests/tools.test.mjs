@@ -3,6 +3,7 @@ import { createServer } from 'node:http';
 import assert from 'node:assert/strict';
 import { mkdirSync, writeFileSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
+import { pathToFileURL } from 'node:url';
 import { JSDOM } from 'jsdom';
 import { createCanvas, loadImage, Image, ImageData, DOMMatrix, Path2D } from '@napi-rs/canvas';
 import { PDFDocument, StandardFonts, rgb, degrees, PDFName } from 'pdf-lib';
@@ -19,6 +20,8 @@ globalThis.createImageBitmap=async file=>{const img=await loadImage(Buffer.from(
 // Exercise the same QPDF transformation used by the browser worker without launching a browser.
 globalThis.Worker=class{postMessage({data,flags}){transformPdf(createQpdf,data,flags,f=>resolve('node_modules/@neslinesli93/qpdf-wasm/dist',f)).then(bytes=>this.onmessage({data:{bytes}}),e=>this.onmessage({data:{error:e.message}}));}terminate(){}};
 const {tools,inspectFile,parsePages,processTool}=await import('../src/pdf-engine.js');
+const browserPdfjs=await import('pdfjs-dist');
+browserPdfjs.GlobalWorkerOptions.workerSrc=pathToFileURL(resolve('node_modules/pdfjs-dist/build/pdf.worker.min.mjs')).href;
 const {openArchive,readXML}=await import('../src/extra-tools.js');
 const pdfjs=await import('pdfjs-dist/legacy/build/pdf.mjs');
 mkdirSync('.test-output',{recursive:true});
@@ -36,6 +39,39 @@ function options(t){return{pages:'1-2',pageSize:'a4',orientation:'portrait',marg
 async function run(id,opts={},items=[input]){const t=tools.find(t=>t.id===id);assert.ok(t,id);return processTool(t,items,{...options(t),...opts},()=>{});}
 async function asPdf(result){assert.ok(result.blob.size>0);return PDFDocument.load(new Uint8Array(await result.blob.arrayBuffer()));}
 async function textOf(result){const d=await pdfjs.getDocument({data:new Uint8Array(await result.blob.arrayBuffer()),standardFontDataUrl:resolve('node_modules/pdfjs-dist/standard_fonts')+'/',isEvalSupported:false}).promise;try{const all=[];for(let i=1;i<=d.numPages;i++)all.push((await (await d.getPage(i)).getTextContent()).items.map(x=>x.str).join(' '));return all.join('\n');}finally{await d.destroy();}}
+
+test('shipping croppers run through the real PDF.js processing pipeline',async()=>{
+ for(const market of ['amazon','flipkart','meesho']){
+  const doc=await PDFDocument.create(),p=doc.addPage([595.28,841.89]);
+  p.drawText(market==='amazon'?'Ship To Tracking ID':market==='flipkart'?'E-Kart Logistics':'Customer Address',{x:200,y:700,size:12});
+  if(market==='amazon')doc.addPage().drawText('Tax Invoice',{x:20,y:600});
+  if(market==='meesho')p.drawText('Original For Recipient',{x:20,y:400,size:12});
+  const data=await doc.save(),item=await inspectFile(new File([data],market+'.pdf'));
+  const result=await run(market+'-label-cropper',{pages:`1-${item.count}`,...(market==='flipkart'?{cropMode:'custom',paperLayout:'thermal'}:{})},[item]);
+  const output=await asPdf(result);assert.equal(output.getPageCount(),1);assert.deepEqual(output.getPage(0).getSize(),{width:288,height:432});
+ }
+});
+
+test('Amazon crops A4 whitespace, skips addressed invoices and preserves printable label content',async()=>{
+ const doc=await PDFDocument.create(),page=doc.addPage([595.28,841.89]);
+ page.drawRectangle({x:45,y:455,width:260,height:330,borderWidth:1,borderColor:rgb(0,0,0)});
+ page.drawText('AMAZON TEST LABEL - NOT FOR SHIPPING',{x:55,y:760,size:9});
+ page.drawText('Ship To: SAMPLE CUSTOMER',{x:55,y:735,size:11});
+ page.drawText('Tracking ID: TEST123456789',{x:55,y:710,size:11});
+ for(let i=0;i<60;i++)if(i%3!==0)page.drawRectangle({x:60+i*3,y:500,width:i%2?1:2,height:70,color:rgb(0,0,0)});
+ doc.addPage([595.28,841.89]).drawText('Tax Invoice - Shipping Address - Ship To',{x:40,y:700,size:12});
+ const thermal=doc.addPage([288,432]);thermal.drawText('Ship To: SAMPLE TWO',{x:25,y:380,size:11});thermal.drawText('Tracking ID: DEMO456',{x:25,y:350,size:11});
+ const bytes=await doc.save();writeFileSync('.test-output/amazon-demo.pdf',bytes);
+ const item=await inspectFile(new File([bytes],'amazon-demo.pdf'));
+ const result=await run('amazon-label-cropper',{pages:'1-3',labelOutput:'crop'},[item]);
+ const output=await asPdf(result);assert.equal(output.getPageCount(),2);
+ const first=output.getPage(0).getSize();assert.ok(first.width>260&&first.width<285);assert.ok(first.height>330&&first.height<355);
+ assert.deepEqual(output.getPage(1).getSize(),{width:288,height:432});
+ const readable=await textOf(result);assert.match(readable,/TEST123456789/);assert.match(readable,/SAMPLE TWO/);assert.doesNotMatch(readable,/Tax Invoice/);
+ const print=await run('amazon-label-cropper',{pages:'1-3'},[item]);
+ const printed=await asPdf(print);assert.equal(printed.getPageCount(),2);assert.deepEqual(printed.getPage(0).getSize(),{width:288,height:432});
+ writeFileSync('.test-output/amazon-demo-cropped.pdf',new Uint8Array(await print.blob.arrayBuffer()));
+});
 test('input validation and page selections',async()=>{
  assert.deepEqual(parsePages('3, 1-2',4),[2,0,1]);for(const x of ['', '0','3-1','5','1,,2','NaN'])assert.throws(()=>parsePages(x,4));
  await assert.rejects(()=>inspectFile(new File(['bad'],'x.pdf')));assert.throws(()=>readXML('<!DOCTYPE x><x/>'));assert.throws(()=>readXML('<x>'));

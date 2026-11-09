@@ -88,3 +88,20 @@ The build writes `.review/build-metafile.json` for import-graph inspection. Brow
 Recorded validation: all 199 automated tests passed; local browser compressor/blog/anchor checks and 390px article/contact layout checks passed. The standalone Office WASM test stalled before any conversion output and was stopped; it did not pass. Recheck Office conversion on the production host before rollout. Final byte measurements and build status are recorded in the audit.
 
 Reference documentation: [Google AI features](https://developers.google.com/search/docs/appearance/ai-features), [sitemaps](https://developers.google.com/search/docs/crawling-indexing/sitemaps/build-sitemap), [Web Vitals](https://web.dev/articles/vitals), [Bing sitemaps](https://www2.bing.com/webmasters/help/sitemaps-3b5cf6ed), and [AdSense review](https://support.google.com/adsense/answer/12131223).
+## Flipkart shipping-label guide — 2026-11-09
+
+Added `/blog/flipkart-label-crop-guide` with a task-focused title and description, self-canonical URL, social metadata, visible publication/update dates and PDFTech authorship. The guide covers implemented settings, sample-based verification and limitations without exposing customer information. It is linked from the blog index, related article cards, the static Flipkart tool guide and the interactive Flipkart workspace.
+
+SEO: static HTML works without JavaScript; the article is included in every sitemap copy with an explicit content date. Article and BreadcrumbList JSON-LD identify the content and navigation. Article publication timestamps also appear in Open Graph metadata. Existing robots.txt permits crawling and identifies the sitemap.
+
+AEO: a concise quick-answer section, five numbered steps, an output comparison table and six FAQs answer specific seller questions. FAQPage JSON-LD mirrors the visible questions and answers. This is semantic markup, not a promise of a Google FAQ rich result.
+
+GEO (generative engine optimization): clear feature definitions, explicit units, supported-layout boundaries, development evidence, linked references and author information make the text easier to interpret and cite. The guide is also listed in llms.txt as an optional discovery aid. No special AI file, schema or keyword guarantees AI inclusion. Relevant guidance: https://developers.google.com/search/docs/appearance/ai-features and https://developers.google.com/search/docs/appearance/structured-data/article.
+
+Verification: rebuild, then run `node --test tests/blog.test.mjs tests/seo.test.mjs`. Tests check article metadata, visible/schema agreement, dates, table rows, sitemap entry, discovery links, canonical routes and internal links. Browser checks confirm the guide loads with JavaScript disabled and fits a 390px viewport. The live domain still needs the updated dist contents deployed; Search Console indexing, crawl permissions and ranking/AI visibility must be checked after deployment. No Search Console submission was made.
+## R2 storage update — 2026-11-09
+
+File-handling copy, the Flipkart FAQ/quick answer, homepage and generated tool FAQ schema now reflect private server storage of selected originals. Conversion remains in the browser. The Worker upload API is not an indexable document library and exposes no stored-document reads or lists. Upload API responses use no-store. Existing canonical page URLs, blog links and sitemap URLs are unchanged. The current deployment requires both Worker code and assets, plus the private R2 binding; a dist-only upload is insufficient. The public R2 endpoint must remain disabled. See docs/R2-DOCUMENT-STORAGE.md for setup, retention and validation.
+## Current release: storage disabled
+
+The release uses `uploadStorage: false` in site.config.json. The browser sends no upload requests and the default Cloudflare configuration has no R2/rate-limit binding requirement. Public file-handling copy and FAQ schema reflect browser-only processing. Optional storage failures are suppressed in the client so document processing can continue. Activating storage later requires the corresponding bindings, enabling the feature flag and updating the privacy copy before deployment.

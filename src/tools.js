@@ -1,3 +1,4 @@
+import { flipkartFields } from './flipkart-settings.js';
 const pageField = ['pages','Pages','text',''];
 const number = (key,label,value,min,max) => [key,label,'number',String(value),min,max];
 const text = (key,label,value='') => [key,label,'text',value];
@@ -8,6 +9,7 @@ function tool(id,name,category,desc,fields=[],input='pdf',multiple=false){
  return {id,name,category,desc,intro:desc,action:name,fields,input,multiple,extra:true,icon:category==='Convert'?'file-output':category==='Security'?'shield-check':'file-cog',color:'#4388c2',tint:'#edf6ff'};
 }
 export const extraTools = [
+ ...[['amazon','Amazon'],['flipkart','Flipkart'],['meesho','Meesho']].map(([market,name])=>tool(`${market}-label-cropper`,`${name} Label Cropper`,'Shipping labels',`Prepare ${name} shipping labels locally for printing. Review the output before printing.`,[pageField,choice('cropMode','Crop mode',[['auto','Marketplace detection / preset'],['custom','Custom rectangle (percentages below)']]),...(market==='flipkart'?[]:[choice('labelOutput','Output size',[['thermal','4×6 inches'],['crop','Fit cropped label']])]),...rect,...(market==='flipkart'?flipkartFields:[])],'pdf',market==='flipkart')),
  tool('delete-pages','Delete pages','Organize','Remove selected pages while keeping the rest.',[pageField]),
  tool('reverse-pages','Reverse pages','Organize','Reverse the order of every page.'),
  tool('duplicate-pages','Duplicate pages','Organize','Append copies of the selected pages.',[pageField]),

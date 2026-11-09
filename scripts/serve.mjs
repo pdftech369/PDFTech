@@ -6,6 +6,7 @@ const port=Number(process.env.PORT||8000);
 const types={'.html':'text/html; charset=utf-8','.js':'text/javascript','.mjs':'text/javascript','.css':'text/css','.svg':'image/svg+xml','.wasm':'application/wasm','.json':'application/json','.gz':'application/octet-stream','.xml':'application/xml','.txt':'text/plain; charset=utf-8'};
 const server=createServer((req,res)=>{
  const url=new URL(req.url,'http://localhost');
+ if(url.pathname.startsWith('/api/')){res.writeHead(503,{'Content-Type':'application/json','Cache-Control':'no-store'}).end(JSON.stringify({error:'R2 uploads require Cloudflare Wrangler. Run npm run dev:cloudflare after installing Wrangler.'}));return;}
  if(/^\/dist(?:\/index.html)?\/?$/.test(url.pathname)){res.writeHead(301,{Location:'/'+url.search}).end();return;}
  if(url.pathname==='/index.html'){res.writeHead(301,{Location:'/'+url.search}).end();return;}
  const alias=url.pathname.match(/^\/([a-z0-9-]+(?:\/[a-z0-9-]+)?)(?:\/index\.html|\/)$/);
