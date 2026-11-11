@@ -12,6 +12,8 @@
 
 ## Document guides
 - [How to crop Flipkart shipping labels, keep invoices and create picklists](https://pdftech.in/blog/flipkart-label-crop-guide): Crop Flipkart label PDFs, sort shipments, keep matched invoices and create picklists. Choose original-size, 4×6-inch or A4 output in PDFTech.
+- [How to crop and print Amazon shipping labels on 4×6 paper](https://pdftech.in/blog/print-amazon-shipping-labels-4x6): Prepare Amazon shipping label PDFs for a 4×6 thermal printer, crop combined label and invoice pages, and fix clipped or small prints.
+- [How to crop a Meesho shipping label without the invoice](https://pdftech.in/blog/crop-meesho-label-without-invoice): Separate the shipping label from the invoice area in a Meesho PDF. Learn when to use automatic detection and how to crop a scan manually.
 - [How to compress a PDF for email or an upload form](https://pdftech.in/blog/how-to-compress-pdf): Reduce a PDF’s size, choose a quality setting, and check the result before submitting it.
 - [PDF compression: smaller files versus preserved content](https://pdftech.in/blog/pdf-compression-explained): Understand the difference between image-based compression and lossless optimization.
 - [How to merge PDF files in the right order](https://pdftech.in/blog/how-to-merge-pdf): Combine reports, attachments or scanned pages into one PDF in your browser.
@@ -46,9 +48,9 @@
 - [Watermark PDF](https://pdftech.in/watermark-pdf): Add a subtle text watermark to your PDF pages.
 - [Page numbers](https://pdftech.in/number-pdf): Add page numbers to the bottom of your PDF pages.
 - [PDF to Text](https://pdftech.in/pdf-to-text): Extract selectable text into a plain text file.
-- [Amazon Label Cropper](https://pdftech.in/amazon-label-cropper): Prepare Amazon shipping labels locally for printing. Review the output before printing.
-- [Flipkart Label Cropper](https://pdftech.in/flipkart-label-cropper): Prepare Flipkart shipping labels locally for printing. Review the output before printing.
-- [Meesho Label Cropper](https://pdftech.in/meesho-label-cropper): Prepare Meesho shipping labels locally for printing. Review the output before printing.
+- [Amazon Shipping Label Cropper](https://pdftech.in/amazon-label-cropper): Crop Amazon shipping label PDFs to 4×6 inches for thermal printing, or keep the cropped size.
+- [Flipkart Shipping Label Cropper](https://pdftech.in/flipkart-label-cropper): Crop Flipkart shipping label PDFs, keep matched invoices and create packing picklists. Print on 4×6-inch labels or A4 sheets.
+- [Meesho Shipping Label Cropper](https://pdftech.in/meesho-label-cropper): Crop Meesho shipping label PDFs to remove the invoice area and prepare 4×6-inch labels for printing.
 - [Delete pages](https://pdftech.in/delete-pages): Remove selected pages while keeping the rest.
 - [Reverse pages](https://pdftech.in/reverse-pages): Reverse the order of every page.
 - [Duplicate pages](https://pdftech.in/duplicate-pages): Append copies of the selected pages.

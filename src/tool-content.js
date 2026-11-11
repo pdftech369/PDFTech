@@ -1,13 +1,16 @@
 import { tools, acceptedInput } from './tools.js';
 export const esc=value=>String(value).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 export const origin='https://pdftech.in';
-export const homeTitle='PDFTech — Free PDF Tools: Merge, Compress, Convert & Sign';
-export const homeDescription='Free PDF tools to merge, split, compress, convert, rotate, watermark and sign PDFs. Process documents in your browser with PDFTech. No sign-up required.';
+export const homeTitle='Free PDF Tools & Shipping Label Croppers | PDFTech';
+export const homeDescription='Merge, compress, convert and sign PDFs, or crop Amazon, Flipkart and Meesho shipping labels. Free browser tools with no sign-up.';
 export const siteSchema=[{'@type':'Organization','@id':origin+'/#organization',name:'PDFTech',url:origin+'/',logo:origin+'/favicon.svg'},{'@type':'WebSite','@id':origin+'/#website',name:'PDFTech',url:origin+'/',inLanguage:'en',publisher:{'@id':origin+'/#organization'}}];
 export const jsonLd=graph=>JSON.stringify({'@context':'https://schema.org','@graph':graph}).replaceAll('<','\\u003c');
 
 // Specific review guidance for each operation, based on the implemented engines.
 const notes={
+ 'amazon-label-cropper':'Automatic cropping trims blank margins from supported Amazon label pages, preserves pages already sized as labels, and skips recognized invoice-only pages. For a label and invoice on the same page, use Custom rectangle to select the label. Scans also need a manual crop. Preview the barcode before printing.',
+ 'flipkart-label-cropper':'Automatic detection supports the verified Flipkart STD layout and compact pre-cropped labels. Other layouts and scans need a manual crop. Invoice matching uses unique order IDs within each source PDF and stops on ambiguity. Review unknown metadata and scan a test barcode before batch printing.',
+ 'meesho-label-cropper':'Automatic cropping uses selectable text to find the invoice boundary in supported Meesho PDFs and keep the label above it. For scans or unrecognized layouts, select Custom rectangle and enter the crop as percentages from the top left. Preview the barcode before printing.',
  'compress-pdf':'Balanced, Smallest file and Clearer pages rebuild pages as images. Selectable text, links, forms, annotations and digital signatures may be lost. Savings are not guaranteed; keep the original or try Lossless compression first.',
  'merge-pdf':'Arrange selected files before merging, then check the boundary between each source document. Use Organize PDF afterward if individual pages need moving. Existing certificate signatures may no longer validate after modification.',
  'jpg-to-pdf':'Choose JPG or PNG images, then set page size, orientation and margins. Images become PDF pages; conversion alone does not recognize text. Use OCR separately if you need searchable English text.',
@@ -148,9 +151,17 @@ export function relatedTools(tool){
  const ids=relatedGroups.find(group=>group.includes(tool.id));
  return (ids?ids.filter(id=>id!==tool.id).map(id=>tools.find(t=>t.id===id)):tools.filter(t=>t.category===tool.category&&t.id!==tool.id)).slice(0,3);
 }
+const labelFaqs={
+ 'amazon-label-cropper':{question:'Can I print Amazon shipping labels on a 4×6 thermal printer?',answer:'Choose 4×6 inches as the output size. In the print dialog, select 4×6-inch paper and print at actual size (100%). Check that the full barcode is visible and scan a test label before printing a batch.'},
+ 'flipkart-label-cropper':{question:'Can I keep Flipkart invoices and create a packing picklist?',answer:'Yes. Turn on Keep Invoice to include uniquely matched invoices with their labels. Generate a packing picklist from supported PDFs and sort shipments by courier, seller or packaging. Choose cropped size, 4×6-inch pages or four labels per A4 sheet.'},
+ 'meesho-label-cropper':{question:'How do I crop a Meesho shipping label without the invoice?',answer:'Choose the automatic preset for a supported PDF with selectable text. If the invoice boundary cannot be detected, use Custom rectangle to select just the shipping label. Download at the cropped size or choose 4×6 inches for thermal printing.'}
+};
+const labelGuides={
+ 'amazon-label-cropper':['print-amazon-shipping-labels-4x6','How to crop and print Amazon shipping labels on 4×6 paper'],
+ 'flipkart-label-cropper':['flipkart-label-crop-guide','Read the Flipkart label crop, invoice and picklist guide'],
+ 'meesho-label-cropper':['crop-meesho-label-without-invoice','How to crop a Meesho shipping label without the invoice']
+};
 export function toolInfo(tool){
- if(tool.id.endsWith('-label-cropper'))notes[tool.id]='Automatic mode needs selectable text and a supported marketplace layout. Flipkart uses a fixed A4 preset; Meesho finds the invoice boundary; Amazon trims blank margins from supported label-only pages, preserves already label-sized pages and skips invoice-only pages. Combined Amazon label/invoice pages require custom mode. Unrecognized pages stop processing rather than being silently discarded. Use custom mode and page selection for other layouts or scans. Custom percentages are measured from the top left. Output can fit the crop or use 4×6 inches (not ISO A6). Inspect every label and test its barcode before batch printing at 100% scale. Cropping is not redaction; no SKU extraction or courier booking is provided.';
- if(tool.id==='flipkart-label-cropper')notes[tool.id]='Analyze Flipkart labels locally, sort by courier, seller or packaging, separate listed review orders, retain uniquely matched invoices, and generate picklists or repeated-customer summaries. Automatic detection supports the verified STD label template using text anchors and compact pre-cropped labels. Other layouts and scans require manual crop rectangles; scanned metadata is unavailable. Missing metadata stays Unknown. Invoice matching uses unique order IDs within each source file and fails on ambiguity. Picklist intervals count shipment labels. Options can be combined; no shipment is silently deduplicated. Preview every output and scan a test barcode before printing. The reference label crop is 238 × 365 PDF points; 4×6 inches is a separate output option. Cropping is not redaction.';
  if(!notes[tool.id])throw new Error('Missing factual tool guidance: '+tool.id);
  const formats=tool.image?'JPG and PNG images':acceptedInput[tool.input]||'Unprotected PDF files';
  const settings=tool.fields?.length?tool.fields.map(([,label,type,,values])=>label+(type==='select'?': '+values.map(([,name])=>name).join(', '):'')).join('; '):({
@@ -166,14 +177,17 @@ export function toolInfo(tool){
   'watermark-pdf':'Set page selection, watermark text, size, placement and opacity.'
  }[tool.id]||'Review the selected input and the operation described below.');
  const intro=officeDetails[tool.id]?`Convert ${tool.name.replace(' to PDF','')} files to PDF locally using the browser Office engine. Review pagination and formatting before sharing the download.`:tool.intro;
- const description=`${tool.name} with PDFTech. ${intro} ${tool.id==='sign-pdf'?'Add a visual signature in your browser.':'No sign-up required.'}`;
+ const labelFaq=labelFaqs[tool.id];
+ const description=labelFaq?`${intro} Free, with no sign-up.`:`${tool.name} with PDFTech. ${intro} ${tool.id==='sign-pdf'?'Add a visual signature in your browser.':'No sign-up required.'}`;
  const steps=[`Open ${tool.name} and choose ${tool.multiple?'your files':'your file'} (${formats}).`,settings,`Select “${tool.action}” and keep the tab open while processing finishes.`,`Download the result and check ${tool.id==='fingerprint-pdf'?'the checksum against the intended original file':'its content before sharing; retain your original file'}.`];
+ if(tool.id==='flipkart-label-cropper')steps.splice(1,2,'Choose a print layout and enable Keep Invoice, sorting or picklists if needed.','Select “Generate labels” and preview the result before downloading.');
  const faqs=[{question:`What does PDFTech’s ${tool.name} tool do?`,answer:intro},{question:`What should I check when using ${tool.name}?`,answer:notes[tool.id]},{question:`Does ${tool.name} upload my document for processing?`,answer:`No. Server upload storage is disabled for this deployment. Document processing runs in your browser. Engine assets may download, and optional consented analytics is separate from document processing. See the privacy policy.`}];
- return{title:`${tool.name} Online Free | PDFTech`,description,intro,note:notes[tool.id],formats,settings,steps,faqs,related:relatedTools(tool)};
+ if(labelFaq)faqs.splice(1,0,labelFaq);
+ return{title:labelFaq?`Free ${tool.name} | PDFTech`:`${tool.name} Online Free | PDFTech`,description,intro,note:notes[tool.id],formats,settings,steps,faqs,related:relatedTools(tool)};
 }
 export function toolContent(tool){
- const info=toolInfo(tool);
- return `<article class="seo-content" aria-label="${esc(tool.name)} guide"><section><h2>What does ${esc(tool.name)} do?</h2><p>${esc(info.intro)}</p></section><section><h2>How to use ${esc(tool.name)}</h2><ol>${info.steps.map(step=>`<li>${esc(step)}</li>`).join('')}</ol></section><section><h2>Supported files and settings</h2><p><strong>Input:</strong> ${esc(info.formats)}.</p><p>${esc(info.settings)}</p><h3>Important limitations</h3><p>${esc(info.note)}</p><p>Up to 50 MB per file, 100 MB and 30 files per task. Ordinary PDFs support up to 500 pages; image processing is limited to 100 pages and a cumulative pixel budget. Available device memory may impose a lower practical limit.</p></section><section><h2>${esc(tool.name)} questions</h2>${info.faqs.map(faq=>`<details><summary>${esc(faq.question)}</summary><p>${esc(faq.answer)}</p></details>`).join('')}</section><section><h2>Related PDF tools</h2><div class="seo-related">${info.related.map(t=>`<a href="/${t.id}"><strong>${esc(t.name)}</strong><span>${esc(t.desc)}</span></a>`).join('')}</div>${tool.id==='flipkart-label-cropper'?'<p><a href="/blog/flipkart-label-crop-guide">Read the Flipkart label crop, invoice and picklist guide</a></p>':''}<p><a href="/blog">Read PDFTech’s document guides</a> · <a href="/faq">General questions and limits</a> · <a href="/privacy-policy">Privacy policy</a></p></section></article>`;
+ const info=toolInfo(tool),guide=labelGuides[tool.id];
+ return `<article class="seo-content" aria-label="${esc(tool.name)} guide"><section><h2>What does ${esc(tool.name)} do?</h2><p>${esc(info.intro)}</p></section><section><h2>How to use ${esc(tool.name)}</h2><ol>${info.steps.map(step=>`<li>${esc(step)}</li>`).join('')}</ol></section><section><h2>Supported files and settings</h2><p><strong>Input:</strong> ${esc(info.formats)}.</p><p>${esc(info.settings)}</p><h3>Important limitations</h3><p>${esc(info.note)}</p><p>Up to 50 MB per file, 100 MB and 30 files per task. Ordinary PDFs support up to 500 pages; image processing is limited to 100 pages and a cumulative pixel budget. Available device memory may impose a lower practical limit.</p></section><section><h2>${esc(tool.name)} questions</h2>${info.faqs.map(faq=>`<details><summary>${esc(faq.question)}</summary><p>${esc(faq.answer)}</p></details>`).join('')}</section><section><h2>Related PDF tools</h2><div class="seo-related">${info.related.map(t=>`<a href="/${t.id}"><strong>${esc(t.name)}</strong><span>${esc(t.desc)}</span></a>`).join('')}</div>${guide?`<p><a href="/blog/${guide[0]}">${esc(guide[1])}</a></p>`:''}<p><a href="/blog">Read PDFTech’s document guides</a> · <a href="/faq">General questions and limits</a> · <a href="/privacy-policy">Privacy policy</a></p></section></article>`;
 }
 export function toolSchema(tool){
  const info=toolInfo(tool),url=origin+'/'+tool.id;

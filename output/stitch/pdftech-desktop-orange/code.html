@@ -1,0 +1,901 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta content="width=device-width, initial-scale=1.0" name="viewport"><meta content="web_standard" name="shell-type"><title>PDFTech - High-Speed PDF Tools &amp; Seller Logistics</title><link href="https://fonts.googleapis.com" rel="preconnect"><link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"><link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;family=Space+Grotesk:wght@600;700&amp;display=swap" rel="stylesheet"><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"><style>@layer base { html, body { margin: 0; padding: 0; } body { overscroll-behavior: none; } main > :first-child { margin-top: 0 !important; } main > :last-child { margin-bottom: 0 !important; } } ::-webkit-scrollbar { display: none; }</style><script src="https://cdn.tailwindcss.com"></script><script id="tailwind-config">tailwind.config = { darkMode: "class", theme: { extend: { "colors": { "on-surface-variant": "#5a4138", "on-error-container": "#93000a", "primary-fixed-dim": "#ffb599", "on-tertiary-fixed-variant": "#783200", "surface-bright": "#f8f9ff", "secondary": "#565e74", "outline-variant": "#e2bfb2", "on-tertiary-container": "#fffbff", "on-primary": "#ffffff", "on-primary-fixed-variant": "#7f2b00", "primary-fixed": "#ffdbce", "surface-dim": "#cbdbf5", "primary": "#a33900", "tertiary-fixed": "#ffdbca", "on-background": "#0b1c30", "secondary-fixed-dim": "#bec6e0", "on-surface": "#0b1c30", "on-secondary-fixed-variant": "#3f465c", "secondary-container": "#dae2fd", "tertiary": "#994100", "error": "#ba1a1a", "tertiary-container": "#c05400", "on-tertiary-fixed": "#341100", "error-container": "#ffdad6", "surface-variant": "#d3e4fe", "outline": "#8e7166", "surface-container-high": "#dce9ff", "background": "#f8f9ff", "surface-container-lowest": "#ffffff", "inverse-primary": "#ffb599", "on-tertiary": "#ffffff", "on-error": "#ffffff", "tertiary-fixed-dim": "#ffb690", "primary-container": "#cc4900", "surface-tint": "#a73a00", "inverse-surface": "#213145", "inverse-on-surface": "#eaf1ff", "surface-container-highest": "#d3e4fe", "on-secondary-container": "#5c647a", "surface-container": "#e5eeff", "surface-container-low": "#eff4ff", "on-primary-container": "#fffbff", "on-secondary-fixed": "#131b2e", "on-secondary": "#ffffff", "surface": "#f8f9ff", "secondary-fixed": "#dae2fd", "on-primary-fixed": "#370e00" }, "borderRadius": { "DEFAULT": "0.25rem", "lg": "0.5rem", "xl": "0.75rem", "full": "9999px" }, "spacing": { "margin": "2rem", "gutter-mobile": "0.75rem", "space-xs": "0.25rem", "space-xl": "2.5rem", "gutter": "1.25rem", "margin-mobile": "1rem", "space-lg": "1.5rem", "space-sm": "0.5rem", "space-md": "1rem" }, "fontFamily": { "display": [ "Space Grotesk" ], "body-lg": [ "Plus Jakarta Sans" ], "headline-lg-mobile": [ "Space Grotesk" ], "label-md": [ "Plus Jakarta Sans" ], "label-lg": [ "Plus Jakarta Sans" ], "label-sm": [ "Plus Jakarta Sans" ], "headline-sm": [ "Space Grotesk" ], "body-sm": [ "Plus Jakarta Sans" ], "body-md": [ "Plus Jakarta Sans" ], "headline-md": [ "Space Grotesk" ], "headline-lg": [ "Space Grotesk" ] }, "fontSize": { "display": [ "3rem", { "lineHeight": "3.5rem", "letterSpacing": "-0.03em", "fontWeight": "700" } ], "body-lg": [ "1.125rem", { "lineHeight": "1.75rem", "fontWeight": "400" } ], "headline-lg-mobile": [ "1.75rem", { "lineHeight": "2.25rem", "letterSpacing": "-0.02em", "fontWeight": "700" } ], "label-md": [ "0.75rem", { "lineHeight": "1rem", "letterSpacing": "0.02em", "fontWeight": "600" } ], "label-lg": [ "0.875rem", { "lineHeight": "1.25rem", "letterSpacing": "0.01em", "fontWeight": "600" } ], "label-sm": [ "0.6875rem", { "lineHeight": "0.875rem", "letterSpacing": "0.04em", "fontWeight": "700" } ], "headline-sm": [ "1.25rem", { "lineHeight": "1.75rem", "letterSpacing": "0em", "fontWeight": "600" } ], "body-sm": [ "0.875rem", { "lineHeight": "1.25rem", "fontWeight": "400" } ], "body-md": [ "1rem", { "lineHeight": "1.5rem", "fontWeight": "400" } ], "headline-md": [ "1.5rem", { "lineHeight": "2rem", "letterSpacing": "-0.01em", "fontWeight": "600" } ], "headline-lg": [ "2.25rem", { "lineHeight": "2.75rem", "letterSpacing": "-0.02em", "fontWeight": "700" } ] } } } };</script></head><body class="bg-surface text-on-surface font-body-md text-body-md antialiased min-h-screen flex flex-col"><header class="fixed top-0 left-0 right-0 z-50 bg-surface/90 backdrop-blur-xl shadow-[0_1px_8px_rgba(0,0,0,0.04)]"><div class="h-16 w-full max-w-[1440px] mx-auto px-margin flex items-center justify-between gap-space-md"><div class="flex items-center gap-space-lg"><a class="flex items-center gap-space-xs tracking-tight group" data-path="home" href="#"><span class="font-headline-sm text-headline-sm text-on-surface">PDFTech</span><span class="w-2 h-2 rounded-full bg-primary mt-1.5 transition-transform group-hover:scale-125"></span><span class="ml-space-xs px-1.5 py-0.5 rounded bg-primary-fixed text-on-primary-fixed font-label-sm text-label-sm uppercase tracking-wider">FAST</span></a><nav class="hidden xl:flex items-center gap-space-xs" data-active-classes="bg-surface-container text-primary font-label-lg rounded-lg"><a class="px-3 py-2 rounded-lg font-label-lg text-label-lg text-on-surface-variant hover:text-on-surface hover:bg-surface-container transition-colors" data-path="pdf-tools" href="#">PDF Tools</a><a class="relative px-3 py-2 rounded-lg font-label-lg text-label-lg text-on-surface-variant hover:text-on-surface hover:bg-surface-container transition-colors flex items-center gap-1.5" data-path="for-sellers" href="#">For Sellers<span class="px-1.5 py-0.2 rounded-full bg-tertiary text-on-tertiary font-label-sm text-[10px] leading-tight font-bold uppercase">Hot</span></a><a class="px-3 py-2 rounded-lg font-label-lg text-label-lg text-on-surface-variant hover:text-on-surface hover:bg-surface-container transition-colors" data-path="blog" href="#">Blog</a><a class="px-3 py-2 rounded-lg font-label-lg text-label-lg text-on-surface-variant hover:text-on-surface hover:bg-surface-container transition-colors" data-path="support" href="#">Support</a></nav></div><div class="flex items-center gap-space-sm"><div class="hidden md:flex items-center bg-surface-container-low rounded-lg px-2.5 py-1.5 focus-within:ring-2 focus-within:ring-primary"><span class="material-symbols-outlined text-secondary text-[18px] mr-1.5">search</span><input class="bg-transparent border-0 focus:outline-none font-body-sm text-body-sm text-on-surface placeholder:text-secondary w-36 lg:w-48" placeholder="Search tools (e.g. crop label)..." type="text"></div><a class="hidden sm:flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-on-surface-variant hover:text-on-surface hover:bg-surface-container font-label-md text-label-md transition-colors" data-path="support" href="#"><span class="material-symbols-outlined text-[18px]">forum</span><span class="hidden lg:inline">WhatsApp Help</span></a></div></div></header><main class="w-full max-w-[1440px] mx-auto px-margin pt-16 flex-1 bg-surface"><div class="flex flex-col w-full">
+<!-- SECTION 1: HERO & INTERACTIVE DEMO SPLIT -->
+<section class="relative pt-6 pb-16 lg:pt-10 lg:pb-24 overflow-hidden">
+<!-- Ambient subtle warm aura -->
+<div class="absolute -top-24 right-0 w-[580px] h-[580px] bg-primary/5 rounded-full blur-3xl pointer-events-none -z-10"></div>
+<div class="absolute top-1/2 left-[-120px] w-[420px] h-[420px] bg-secondary-container/40 rounded-full blur-3xl pointer-events-none -z-10"></div>
+<div class="w-full grid grid-cols-1 lg:grid-cols-12 gap-space-lg lg:gap-space-xl items-center">
+<!-- Left Column: Copy & Actions -->
+<div class="lg:col-span-6 flex flex-col gap-space-md">
+<!-- Dual Pills -->
+<div class="flex flex-wrap items-center gap-space-xs">
+<span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-primary-fixed text-on-primary-fixed font-label-md text-label-md font-semibold tracking-wide">
+<span class="material-symbols-outlined text-[16px] text-primary">bolt</span>
+            21 FREE TOOLS · NO SIGN-UP
+          </span>
+<span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-surface-container text-on-surface-variant font-label-md text-label-md">
+<span class="w-2 h-2 rounded-full bg-emerald-600 animate-pulse"></span>
+            14 of 21 tools on device · Zero upload
+          </span>
+</div>
+<!-- H1 Headline -->
+<div class="flex flex-col gap-1">
+<h1 class="font-display text-display lg:text-[3.25rem] text-on-surface leading-[1.1] tracking-tight">
+            Free all-in-one PDF tools: <span class="text-on-surface">online.</span>
+</h1>
+<p class="font-headline-md text-headline-md text-primary font-bold tracking-tight">
+            PDF Editor · Merge · Split · Crop · Compress
+          </p>
+</div>
+<!-- Subtitle -->
+<p class="font-body-lg text-body-lg text-on-surface-variant max-w-xl leading-relaxed">
+          Merge, split, crop, compress and convert. 14 of the 21 tools finish on your own device, so the file never leaves your browser sandbox. Instant execution with zero server lag.
+        </p>
+<!-- CTA Row -->
+<div class="flex flex-wrap items-center gap-space-sm pt-2">
+<a class="px-6 py-3.5 rounded-lg bg-primary hover:bg-primary-container text-on-primary font-label-lg text-label-lg shadow-md hover:shadow-lg transition-all flex items-center gap-2 group" href="#all-tools-grid">
+<span class="material-symbols-outlined text-[20px] transition-transform group-hover:rotate-12">search_insights</span>
+<span>Find your tool</span>
+</a>
+<a class="px-6 py-3.5 rounded-lg bg-surface-container-high hover:bg-surface-container-highest text-on-surface font-label-lg text-label-lg shadow-sm transition-all flex items-center gap-2 border-0" href="#seller-suite">
+<span class="material-symbols-outlined text-[20px] text-tertiary">local_shipping</span>
+<span>I sell on marketplaces</span>
+<span class="px-1.5 py-0.5 rounded bg-tertiary text-on-tertiary font-label-sm text-label-sm tracking-wider uppercase">Hot</span>
+</a>
+</div>
+<!-- Trust Badges List -->
+<div class="pt-4 grid grid-cols-1 sm:grid-cols-3 gap-2 text-on-surface-variant">
+<div class="flex items-start gap-2 bg-surface-container-lowest p-2.5 rounded-lg shadow-sm">
+<span class="w-2.5 h-2.5 rounded-full bg-emerald-600 mt-1 shrink-0"></span>
+<div class="flex flex-col">
+<span class="font-label-sm text-label-sm font-bold text-on-surface">On device: 14 tools</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant">Zero upload payload</span>
+</div>
+</div>
+<div class="flex items-start gap-2 bg-surface-container-lowest p-2.5 rounded-lg shadow-sm">
+<span class="w-2.5 h-2.5 rounded-full bg-blue-600 mt-1 shrink-0"></span>
+<div class="flex flex-col">
+<span class="font-label-sm text-label-sm font-bold text-on-surface">Server side: OCR &amp; Office</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant">Purged in 30 mins</span>
+</div>
+</div>
+<div class="flex items-start gap-2 bg-surface-container-lowest p-2.5 rounded-lg shadow-sm">
+<span class="w-2.5 h-2.5 rounded-full bg-primary mt-1 shrink-0"></span>
+<div class="flex flex-col">
+<span class="font-label-sm text-label-sm font-bold text-on-surface">Label standards</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant">4×6" thermal · 203 DPI</span>
+</div>
+</div>
+</div>
+</div>
+<!-- Right Column: Interactive Cropping Visual Demo -->
+<div class="lg:col-span-6 flex flex-col">
+<div class="bg-surface-container-lowest rounded-xl shadow-xl overflow-hidden">
+<!-- Window Top Bar -->
+<div class="bg-surface-container-high px-4 py-2.5 flex items-center justify-between">
+<div class="flex items-center gap-2">
+<div class="flex items-center gap-1.5">
+<span class="w-2.5 h-2.5 rounded-full bg-red-400 inline-block"></span>
+<span class="w-2.5 h-2.5 rounded-full bg-amber-400 inline-block"></span>
+<span class="w-2.5 h-2.5 rounded-full bg-emerald-400 inline-block"></span>
+</div>
+<span class="font-label-sm text-label-sm text-on-surface-variant font-mono ml-2">pdfcroppers.com/crop-pdf · On your device</span>
+</div>
+<span class="px-2 py-0.5 rounded bg-surface-container text-primary font-label-sm text-label-sm font-semibold flex items-center gap-1">
+<span class="material-symbols-outlined text-[14px]">memory</span> WebAssembly 60fps
+            </span>
+</div>
+<!-- Document Canvas Area -->
+<div class="p-6 bg-surface-container-low flex flex-col items-center">
+<!-- Simulated Printable Label Sheet with Overlay -->
+<div class="relative w-full max-w-md aspect-[1/1.38] bg-surface-container-lowest shadow-md rounded-lg p-5 flex flex-col justify-between select-none overflow-hidden" id="interactive-crop-canvas">
+<!-- Background dummy shipping document content -->
+<div class="flex flex-col gap-3 opacity-30">
+<div class="flex justify-between items-center pb-2">
+<div class="h-5 w-24 bg-on-surface/40 rounded"></div>
+<div class="h-4 w-16 bg-on-surface/30 rounded"></div>
+</div>
+<div class="w-full h-12 bg-on-surface/20 rounded flex items-center justify-center">
+<span class="font-mono text-label-sm text-on-surface tracking-widest font-bold">|||| | ||||| ||| |||||||| ||| ||||</span>
+</div>
+<div class="grid grid-cols-2 gap-2 text-left pt-2">
+<div class="space-y-1">
+<div class="h-3 w-3/4 bg-on-surface/30 rounded"></div>
+<div class="h-3 w-1/2 bg-on-surface/20 rounded"></div>
+<div class="h-3 w-2/3 bg-on-surface/20 rounded"></div>
+</div>
+<div class="space-y-1">
+<div class="h-3 w-1/2 bg-on-surface/30 rounded"></div>
+<div class="h-3 w-3/4 bg-on-surface/20 rounded"></div>
+</div>
+</div>
+<div class="h-20 w-full bg-on-surface/15 rounded p-2 flex flex-col justify-around">
+<div class="h-2.5 w-4/5 bg-on-surface/20 rounded"></div>
+<div class="h-2.5 w-3/5 bg-on-surface/20 rounded"></div>
+<div class="h-2.5 w-2/5 bg-on-surface/20 rounded"></div>
+</div>
+</div>
+<!-- Interactive Cropping Box (Orange Dashed Outline with Active Grips) -->
+<div class="absolute top-4 left-4 right-4 h-[55%] bg-primary/10 rounded-md flex flex-col justify-between p-3.5 shadow-sm transition-all duration-300" id="crop-selection-box">
+<!-- Top Edge Metadata -->
+<div class="flex items-center justify-between">
+<span class="px-2 py-0.5 rounded bg-primary text-on-primary font-label-sm text-label-sm font-bold shadow-sm">
+                    LABEL · 4×6 IN
+                  </span>
+<span class="font-mono font-label-sm text-label-sm text-primary font-bold bg-surface-container-lowest/90 px-1.5 py-0.5 rounded">
+                    100 × 150 mm
+                  </span>
+</div>
+<!-- Simulated Sharp Crisp Barcode Element inside active crop -->
+<div class="bg-surface-container-lowest/95 p-2 rounded shadow-inner flex flex-col items-center">
+<div class="w-full flex justify-between items-center mb-1">
+<span class="font-label-sm text-label-sm font-bold text-on-surface">DELHIVERY SURFACE</span>
+<span class="font-mono text-label-sm text-primary font-bold">AWB: 9812401824</span>
+</div>
+<div class="w-full flex items-center justify-center py-1">
+<svg class="w-full h-8 text-on-surface" preserveAspectRatio="none" viewBox="0 0 240 32">
+<path d="M0,0 H4 V32 H0 Z M7,0 H9 V32 H7 Z M13,0 H18 V32 H13 Z M22,0 H24 V32 H22 Z M27,0 H31 V32 H27 Z M36,0 H40 V32 H36 Z M44,0 H46 V32 H44 Z M51,0 H56 V32 H51 Z M60,0 H63 V32 H60 Z M67,0 H72 V32 H67 Z M76,0 H78 V32 H76 Z M82,0 H87 V32 H82 Z M91,0 H94 V32 H91 Z M98,0 H103 V32 H98 Z M107,0 H109 V32 H107 Z M114,0 H119 V32 H114 Z M123,0 H126 V32 H123 Z M130,0 H135 V32 H130 Z M139,0 H141 V32 H139 Z M145,0 H150 V32 H145 Z M154,0 H157 V32 H154 Z M161,0 H166 V32 H161 Z M170,0 H172 V32 H170 Z M176,0 H181 V32 H176 Z M185,0 H189 V32 H185 Z M193,0 H195 V32 H193 Z M199,0 H204 V32 H199 Z M208,0 H211 V32 H208 Z M215,0 H220 V32 H215 Z M224,0 H226 V32 H224 Z M230,0 H235 V32 H230 Z M238,0 H240 V32 H238 Z" fill="currentColor"></path>
+</svg>
+</div>
+<div class="w-full flex justify-between text-[10px] font-mono text-on-surface-variant">
+<span>SKU: TSHIRT-BLK-XL (Qty: 2)</span>
+<span class="font-bold text-on-surface">PREPAID</span>
+</div>
+</div>
+<!-- Lower Edge Metadata -->
+<div class="flex items-center justify-between text-on-surface font-label-sm text-label-sm">
+<span class="text-on-surface-variant font-medium">Auto-docked to printable borders</span>
+<span class="material-symbols-outlined text-[18px] text-primary">crop_free</span>
+</div>
+<!-- Corner resize dots visual -->
+<span class="absolute -top-1.5 -left-1.5 w-3 h-3 bg-primary rounded-full ring-2 ring-surface-container-lowest cursor-nwse-resize shadow"></span>
+<span class="absolute -top-1.5 -right-1.5 w-3 h-3 bg-primary rounded-full ring-2 ring-surface-container-lowest cursor-nesw-resize shadow"></span>
+<span class="absolute -bottom-1.5 -left-1.5 w-3 h-3 bg-primary rounded-full ring-2 ring-surface-container-lowest cursor-nesw-resize shadow"></span>
+<span class="absolute -bottom-1.5 -right-1.5 w-3 h-3 bg-primary rounded-full ring-2 ring-surface-container-lowest cursor-nwse-resize shadow"></span>
+</div>
+<!-- Excluded Area Marker -->
+<div class="pt-2 text-center text-on-surface-variant/70 font-label-sm text-label-sm flex items-center justify-center gap-1">
+<span class="material-symbols-outlined text-[16px]">content_cut</span>
+<span>GST Tax Invoice Block (Trimmed out automatically)</span>
+</div>
+</div>
+<!-- Metric summary cards under preview -->
+<div class="grid grid-cols-3 gap-2 w-full mt-4">
+<div class="bg-surface p-2.5 rounded-lg text-center shadow-sm">
+<span class="font-label-sm text-label-sm text-on-surface-variant block">Target Crop</span>
+<span class="font-headline-sm text-headline-sm text-on-surface font-bold">202 × 118</span>
+<span class="text-[10px] text-on-surface-variant block">millimeters</span>
+</div>
+<div class="bg-surface p-2.5 rounded-lg text-center shadow-sm">
+<span class="font-label-sm text-label-sm text-on-surface-variant block">Page Dropped</span>
+<span class="font-headline-sm text-headline-sm text-tertiary font-bold">62%</span>
+<span class="text-[10px] text-on-surface-variant block">waste eliminated</span>
+</div>
+<div class="bg-surface p-2.5 rounded-lg text-center shadow-sm">
+<span class="font-label-sm text-label-sm text-on-surface-variant block">Printer Density</span>
+<span class="font-headline-sm text-headline-sm text-on-surface font-bold">203 DPI</span>
+<span class="text-[10px] text-on-surface-variant block">thermal standard</span>
+</div>
+</div>
+</div>
+<!-- Bottom Action Deck -->
+<div class="p-4 bg-surface-container flex flex-col sm:flex-row items-center justify-between gap-3">
+<div class="flex items-center gap-2 text-on-surface-variant font-body-sm text-body-sm">
+<span class="material-symbols-outlined text-primary text-[20px]">touch_app</span>
+<span>Interactive visual crop preview. Zero installation required.</span>
+</div>
+<button class="px-5 py-2.5 rounded-lg bg-primary hover:bg-primary-container text-on-primary font-label-lg text-label-lg shadow transition-all flex items-center gap-1.5 shrink-0" onclick="alert('Demo: On the live tool, upload any Meesho/Flipkart/Amazon shipping PDF to crop in 0.4 seconds!')">
+<span class="material-symbols-outlined text-[18px]">file_download</span>
+<span>Run Instant Crop</span>
+</button>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- SECTION 2: MARKETPLACE SELLERS DEDICATED SUITE -->
+<section class="py-14 my-4 bg-surface-container-low rounded-2xl p-6 lg:p-12 relative overflow-hidden" id="seller-suite">
+<div class="max-w-4xl mx-auto text-center flex flex-col items-center gap-space-xs mb-10">
+<span class="px-3.5 py-1 rounded-full bg-tertiary-fixed text-on-tertiary-fixed font-label-md text-label-md font-bold uppercase tracking-wider">
+        FOR MARKETPLACE SELLERS
+      </span>
+<h2 class="font-headline-lg text-headline-lg lg:text-[2.6rem] text-on-surface leading-tight font-bold">
+        One panel PDF in. Print-ready labels out.
+      </h2>
+<p class="font-body-lg text-body-lg text-on-surface-variant max-w-2xl">
+        Marketplaces hand you an awkward A4 sheet with half-page invoices and misaligned barcodes. PDFTech extracts clean 4×6 thermal stickers ready for your label printer.
+      </p>
+<!-- Supported Marketplace Badges -->
+<div class="flex flex-wrap items-center justify-center gap-2 pt-3">
+<span class="px-3 py-1 rounded bg-surface-container-lowest text-on-surface font-label-sm text-label-sm font-semibold shadow-sm flex items-center gap-1.5">
+<span class="w-2 h-2 rounded-full bg-pink-600"></span> Meesho
+        </span>
+<span class="px-3 py-1 rounded bg-surface-container-lowest text-on-surface font-label-sm text-label-sm font-semibold shadow-sm flex items-center gap-1.5">
+<span class="w-2 h-2 rounded-full bg-blue-600"></span> Flipkart
+        </span>
+<span class="px-3 py-1 rounded bg-surface-container-lowest text-on-surface font-label-sm text-label-sm font-semibold shadow-sm flex items-center gap-1.5">
+<span class="w-2 h-2 rounded-full bg-amber-500"></span> Amazon EasyShip
+        </span>
+<span class="px-3 py-1 rounded bg-surface-container-lowest text-on-surface font-label-sm text-label-sm font-semibold shadow-sm flex items-center gap-1.5">
+<span class="w-2 h-2 rounded-full bg-rose-500"></span> Myntra
+        </span>
+<span class="px-3 py-1 rounded bg-surface-container-lowest text-on-surface font-label-sm text-label-sm font-semibold shadow-sm flex items-center gap-1.5">
+<span class="w-2 h-2 rounded-full bg-red-600"></span> Snapdeal
+        </span>
+<span class="px-3 py-1 rounded bg-surface-container-lowest text-on-surface font-label-sm text-label-sm font-semibold shadow-sm flex items-center gap-1.5">
+<span class="w-2 h-2 rounded-full bg-indigo-600"></span> JioMart
+        </span>
+<span class="px-3 py-1 rounded bg-surface-container-lowest text-on-surface font-label-sm text-label-sm font-semibold shadow-sm flex items-center gap-1.5">
+<span class="w-2 h-2 rounded-full bg-teal-600"></span> LimeRoad
+        </span>
+</div>
+</div>
+<!-- 6-Card Seller Benefit Grid -->
+<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-space-md">
+<!-- Feature 1 -->
+<div class="bg-surface-container-lowest p-6 rounded-xl shadow-sm hover:shadow-md transition-shadow flex flex-col gap-2">
+<div class="w-10 h-10 rounded-lg bg-primary-fixed flex items-center justify-center text-primary mb-1">
+<span class="material-symbols-outlined text-[24px]">receipt_long</span>
+</div>
+<h3 class="font-headline-sm text-headline-sm text-on-surface">Invoice kept or cut</h3>
+<p class="font-body-sm text-body-sm text-on-surface-variant">
+          Choose whether to keep the customer invoice, crop it into a companion slip, or isolate purely the courier shipping barcode.
+        </p>
+</div>
+<!-- Feature 2 -->
+<div class="bg-surface-container-lowest p-6 rounded-xl shadow-sm hover:shadow-md transition-shadow flex flex-col gap-2">
+<div class="w-10 h-10 rounded-lg bg-secondary-container flex items-center justify-center text-on-secondary-fixed mb-1">
+<span class="material-symbols-outlined text-[24px]">alt_route</span>
+</div>
+<h3 class="font-headline-sm text-headline-sm text-on-surface">Grouped by courier</h3>
+<p class="font-body-sm text-body-sm text-on-surface-variant">
+          Delhivery, Xpressbees, Shadowfax, and Valmo sorted automatically into sequential print stacks to speed up pickup handovers.
+        </p>
+</div>
+<!-- Feature 3 -->
+<div class="bg-surface-container-lowest p-6 rounded-xl shadow-sm hover:shadow-md transition-shadow flex flex-col gap-2">
+<div class="w-10 h-10 rounded-lg bg-tertiary-fixed flex items-center justify-center text-tertiary mb-1">
+<span class="material-symbols-outlined text-[24px]">inventory_2</span>
+</div>
+<h3 class="font-headline-sm text-headline-sm text-on-surface">SKU &amp; quantity on label</h3>
+<p class="font-body-sm text-body-sm text-on-surface-variant">
+          Ensure high readability of item details so your warehouse packers never place the wrong size or SKU into the parcel bag.
+        </p>
+</div>
+<!-- Feature 4 -->
+<div class="bg-surface-container-lowest p-6 rounded-xl shadow-sm hover:shadow-md transition-shadow flex flex-col gap-2">
+<div class="w-10 h-10 rounded-lg bg-primary-fixed flex items-center justify-center text-primary mb-1">
+<span class="material-symbols-outlined text-[24px]">checklist</span>
+</div>
+<h3 class="font-headline-sm text-headline-sm text-on-surface">Picklist page generation</h3>
+<p class="font-body-sm text-body-sm text-on-surface-variant">
+          Extracts an automated daily dispatch summary picklist showing product SKU counts before generating thermal label pages.
+        </p>
+</div>
+<!-- Feature 5 -->
+<div class="bg-surface-container-lowest p-6 rounded-xl shadow-sm hover:shadow-md transition-shadow flex flex-col gap-2">
+<div class="w-10 h-10 rounded-lg bg-secondary-container flex items-center justify-center text-on-secondary-fixed mb-1">
+<span class="material-symbols-outlined text-[24px]">print</span>
+</div>
+<h3 class="font-headline-sm text-headline-sm text-on-surface">Printer-exact formatting</h3>
+<p class="font-body-sm text-body-sm text-on-surface-variant">
+          Pre-scaled for thermal rolls (4×6 in, 3×5 in) as well as regular desktop laser printers (4-up sticker sheets on A4).
+        </p>
+</div>
+<!-- Feature 6 -->
+<div class="bg-surface-container-lowest p-6 rounded-xl shadow-sm hover:shadow-md transition-shadow flex flex-col gap-2">
+<div class="w-10 h-10 rounded-lg bg-tertiary-fixed flex items-center justify-center text-tertiary mb-1">
+<span class="material-symbols-outlined text-[24px]">stacks</span>
+</div>
+<h3 class="font-headline-sm text-headline-sm text-on-surface">Bulk 500+ label batches</h3>
+<p class="font-body-sm text-body-sm text-on-surface-variant">
+          Drop massive monthly manifest PDFs. Memory-optimized streaming yields processed documents in seconds without browser crashes.
+        </p>
+</div>
+</div>
+<!-- Seller Banner Callout Tray -->
+<div class="mt-8 bg-surface-container-lowest p-4 rounded-xl flex flex-col sm:flex-row items-center justify-between gap-4 shadow-sm">
+<div class="flex items-center gap-3">
+<span class="material-symbols-outlined text-primary text-[28px]">verified</span>
+<div>
+<h4 class="font-label-lg text-label-lg text-on-surface font-bold">Tested on 50+ thermal printer models</h4>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Zebra, TSC, Rollo, TVS, HPRT, Xprinter, and Brother thermal engines supported natively.</p>
+</div>
+</div>
+<a class="px-5 py-2.5 rounded-lg bg-primary hover:bg-primary-container text-on-primary font-label-lg text-label-lg transition-colors shrink-0" href="#">
+        Launch Seller Crop Tool
+      </a>
+</div>
+</section>
+<!-- SECTION 3: ALL 21 PDF TOOLS GRID -->
+<section class="py-12" id="all-tools-grid">
+<!-- Header with Search & Filter Tabs -->
+<div class="flex flex-col gap-space-sm mb-8">
+<div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+<div>
+<span class="font-label-sm text-label-sm text-primary uppercase font-bold tracking-widest block">SUITE CATALOG</span>
+<h2 class="font-headline-lg text-headline-lg text-on-surface font-bold tracking-tight">
+            All 21 High-Speed PDF Tools
+          </h2>
+</div>
+<!-- Search Input -->
+<div class="flex items-center bg-surface-container rounded-lg px-3.5 py-2.5 w-full lg:w-80 shadow-inner">
+<span class="material-symbols-outlined text-on-surface-variant text-[20px] mr-2">search</span>
+<input class="bg-transparent border-0 focus:outline-none font-body-sm text-body-sm text-on-surface placeholder:text-secondary w-full" id="tool-search" oninput="filterTools(this.value)" placeholder="Search 21 PDF tools..." type="text">
+</div>
+</div>
+<!-- Category Filter Pills -->
+<div class="flex items-center gap-1.5 overflow-x-auto pb-2 scrollbar-none" id="tool-filter-buttons">
+<button class="px-3.5 py-1.5 rounded-lg bg-primary text-on-primary font-label-md text-label-md font-semibold shrink-0 transition-colors" onclick="setActiveCategory('all', this)">All 21</button>
+<button class="px-3.5 py-1.5 rounded-lg bg-surface-container text-on-surface-variant hover:text-on-surface font-label-md text-label-md shrink-0 transition-colors" onclick="setActiveCategory('crop', this)">Crop &amp; Labels</button>
+<button class="px-3.5 py-1.5 rounded-lg bg-surface-container text-on-surface-variant hover:text-on-surface font-label-md text-label-md shrink-0 transition-colors" onclick="setActiveCategory('organize', this)">Organize PDF</button>
+<button class="px-3.5 py-1.5 rounded-lg bg-surface-container text-on-surface-variant hover:text-on-surface font-label-md text-label-md shrink-0 transition-colors" onclick="setActiveCategory('edit', this)">Edit &amp; Sign</button>
+<button class="px-3.5 py-1.5 rounded-lg bg-surface-container text-on-surface-variant hover:text-on-surface font-label-md text-label-md shrink-0 transition-colors" onclick="setActiveCategory('convert-to', this)">Convert to PDF</button>
+<button class="px-3.5 py-1.5 rounded-lg bg-surface-container text-on-surface-variant hover:text-on-surface font-label-md text-label-md shrink-0 transition-colors" onclick="setActiveCategory('convert-from', this)">Convert from PDF</button>
+<button class="px-3.5 py-1.5 rounded-lg bg-surface-container text-on-surface-variant hover:text-on-surface font-label-md text-label-md shrink-0 transition-colors" onclick="setActiveCategory('security', this)">Security</button>
+<button class="px-3.5 py-1.5 rounded-lg bg-surface-container text-on-surface-variant hover:text-on-surface font-label-md text-label-md shrink-0 transition-colors" onclick="setActiveCategory('optimize', this)">Optimize</button>
+</div>
+</div>
+<!-- Cards Grid -->
+<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-space-md" id="tools-container">
+<!-- Tool 1: Crop PDF -->
+<a class="tool-card group bg-surface-container-lowest p-5 rounded-xl shadow-sm hover:shadow-md transition-all flex flex-col justify-between" data-category="crop" href="#">
+<div>
+<div class="flex items-start justify-between mb-3">
+<div class="w-10 h-10 rounded-lg bg-primary-fixed text-primary flex items-center justify-center transition-transform group-hover:scale-110">
+<span class="material-symbols-outlined text-[22px]">crop</span>
+</div>
+<span class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 font-label-sm text-[11px] font-semibold">on device</span>
+</div>
+<h3 class="font-headline-sm text-headline-sm text-on-surface group-hover:text-primary transition-colors">Crop PDF &amp; Labels</h3>
+<p class="font-body-sm text-body-sm text-on-surface-variant mt-1">Trim document margins or isolate 4×6 thermal shipping labels instantly.</p>
+</div>
+<div class="mt-4 pt-3 flex items-center justify-between text-on-surface-variant font-label-sm text-label-sm">
+<span class="text-primary font-semibold flex items-center gap-0.5">Use Tool <span class="material-symbols-outlined text-[14px]">arrow_forward</span></span>
+<span class="font-mono text-[10px]">WASM</span>
+</div>
+</a>
+<!-- Tool 2: Merge PDF -->
+<a class="tool-card group bg-surface-container-lowest p-5 rounded-xl shadow-sm hover:shadow-md transition-all flex flex-col justify-between" data-category="organize" href="#">
+<div>
+<div class="flex items-start justify-between mb-3">
+<div class="w-10 h-10 rounded-lg bg-secondary-container text-on-secondary-fixed flex items-center justify-center transition-transform group-hover:scale-110">
+<span class="material-symbols-outlined text-[22px]">call_merge</span>
+</div>
+<span class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 font-label-sm text-[11px] font-semibold">on device</span>
+</div>
+<h3 class="font-headline-sm text-headline-sm text-on-surface group-hover:text-primary transition-colors">Merge PDF</h3>
+<p class="font-body-sm text-body-sm text-on-surface-variant mt-1">Combine multiple PDFs into a single file with custom page reordering.</p>
+</div>
+<div class="mt-4 pt-3 flex items-center justify-between text-on-surface-variant font-label-sm text-label-sm">
+<span class="text-primary font-semibold flex items-center gap-0.5">Use Tool <span class="material-symbols-outlined text-[14px]">arrow_forward</span></span>
+<span class="font-mono text-[10px]">WASM</span>
+</div>
+</a>
+<!-- Tool 3: Split PDF -->
+<a class="tool-card group bg-surface-container-lowest p-5 rounded-xl shadow-sm hover:shadow-md transition-all flex flex-col justify-between" data-category="organize" href="#">
+<div>
+<div class="flex items-start justify-between mb-3">
+<div class="w-10 h-10 rounded-lg bg-tertiary-fixed text-tertiary flex items-center justify-center transition-transform group-hover:scale-110">
+<span class="material-symbols-outlined text-[22px]">call_split</span>
+</div>
+<span class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 font-label-sm text-[11px] font-semibold">on device</span>
+</div>
+<h3 class="font-headline-sm text-headline-sm text-on-surface group-hover:text-primary transition-colors">Split PDF</h3>
+<p class="font-body-sm text-body-sm text-on-surface-variant mt-1">Separate specific page ranges or extract each page into individual documents.</p>
+</div>
+<div class="mt-4 pt-3 flex items-center justify-between text-on-surface-variant font-label-sm text-label-sm">
+<span class="text-primary font-semibold flex items-center gap-0.5">Use Tool <span class="material-symbols-outlined text-[14px]">arrow_forward</span></span>
+<span class="font-mono text-[10px]">WASM</span>
+</div>
+</a>
+<!-- Tool 4: PDF Editor -->
+<a class="tool-card group bg-surface-container-lowest p-5 rounded-xl shadow-sm hover:shadow-md transition-all flex flex-col justify-between ring-1 ring-primary/20" data-category="edit" href="#">
+<div>
+<div class="flex items-start justify-between mb-3">
+<div class="w-10 h-10 rounded-lg bg-primary text-on-primary flex items-center justify-center transition-transform group-hover:scale-110">
+<span class="material-symbols-outlined text-[22px]">draw</span>
+</div>
+<span class="px-2 py-0.5 rounded bg-primary-fixed text-on-primary-fixed font-label-sm text-[11px] font-bold">on device · NEW</span>
+</div>
+<h3 class="font-headline-sm text-headline-sm text-on-surface group-hover:text-primary transition-colors">Visual PDF Editor</h3>
+<p class="font-body-sm text-body-sm text-on-surface-variant mt-1">Add text, annotations, signatures, form-fills, and redactions directly in canvas.</p>
+</div>
+<div class="mt-4 pt-3 flex items-center justify-between text-on-surface-variant font-label-sm text-label-sm">
+<span class="text-primary font-semibold flex items-center gap-0.5">Open Editor <span class="material-symbols-outlined text-[14px]">arrow_forward</span></span>
+<span class="font-mono text-[10px]">HTML5 Canvas</span>
+</div>
+</a>
+<!-- Tool 5: Compress PDF -->
+<a class="tool-card group bg-surface-container-lowest p-5 rounded-xl shadow-sm hover:shadow-md transition-all flex flex-col justify-between" data-category="optimize" href="#">
+<div>
+<div class="flex items-start justify-between mb-3">
+<div class="w-10 h-10 rounded-lg bg-surface-container-high text-on-surface flex items-center justify-center transition-transform group-hover:scale-110">
+<span class="material-symbols-outlined text-[22px]">compress</span>
+</div>
+<span class="px-2 py-0.5 rounded bg-blue-100 text-blue-800 font-label-sm text-[11px] font-semibold">smart lossless</span>
+</div>
+<h3 class="font-headline-sm text-headline-sm text-on-surface group-hover:text-primary transition-colors">Compress PDF</h3>
+<p class="font-body-sm text-body-sm text-on-surface-variant mt-1">Reduce file size up to 90% while preserving crisp vector text and print resolution.</p>
+</div>
+<div class="mt-4 pt-3 flex items-center justify-between text-on-surface-variant font-label-sm text-label-sm">
+<span class="text-primary font-semibold flex items-center gap-0.5">Use Tool <span class="material-symbols-outlined text-[14px]">arrow_forward</span></span>
+<span class="font-mono text-[10px]">Ghostscript API</span>
+</div>
+</a>
+<!-- Tool 6: Image to PDF -->
+<a class="tool-card group bg-surface-container-lowest p-5 rounded-xl shadow-sm hover:shadow-md transition-all flex flex-col justify-between" data-category="convert-to" href="#">
+<div>
+<div class="flex items-start justify-between mb-3">
+<div class="w-10 h-10 rounded-lg bg-surface-container-high text-on-surface flex items-center justify-center transition-transform group-hover:scale-110">
+<span class="material-symbols-outlined text-[22px]">photo_library</span>
+</div>
+<span class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 font-label-sm text-[11px] font-semibold">on device</span>
+</div>
+<h3 class="font-headline-sm text-headline-sm text-on-surface group-hover:text-primary transition-colors">Image to PDF</h3>
+<p class="font-body-sm text-body-sm text-on-surface-variant mt-1">Convert JPG, PNG, and WebP photos into clean vectorized PDF document portfolios.</p>
+</div>
+<div class="mt-4 pt-3 flex items-center justify-between text-on-surface-variant font-label-sm text-label-sm">
+<span class="text-primary font-semibold flex items-center gap-0.5">Use Tool <span class="material-symbols-outlined text-[14px]">arrow_forward</span></span>
+<span class="font-mono text-[10px]">WASM</span>
+</div>
+</a>
+<!-- Tool 7: PDF to Image -->
+<a class="tool-card group bg-surface-container-lowest p-5 rounded-xl shadow-sm hover:shadow-md transition-all flex flex-col justify-between" data-category="convert-from" href="#">
+<div>
+<div class="flex items-start justify-between mb-3">
+<div class="w-10 h-10 rounded-lg bg-secondary-container text-on-secondary-fixed flex items-center justify-center transition-transform group-hover:scale-110">
+<span class="material-symbols-outlined text-[22px]">image</span>
+</div>
+<span class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 font-label-sm text-[11px] font-semibold">on device</span>
+</div>
+<h3 class="font-headline-sm text-headline-sm text-on-surface group-hover:text-primary transition-colors">PDF to JPG / PNG</h3>
+<p class="font-body-sm text-body-sm text-on-surface-variant mt-1">Export high-resolution uncompressed raster images from any PDF pages.</p>
+</div>
+<div class="mt-4 pt-3 flex items-center justify-between text-on-surface-variant font-label-sm text-label-sm">
+<span class="text-primary font-semibold flex items-center gap-0.5">Use Tool <span class="material-symbols-outlined text-[14px]">arrow_forward</span></span>
+<span class="font-mono text-[10px]">WASM</span>
+</div>
+</a>
+<!-- Tool 8: OCR PDF -->
+<a class="tool-card group bg-surface-container-lowest p-5 rounded-xl shadow-sm hover:shadow-md transition-all flex flex-col justify-between" data-category="convert-from" href="#">
+<div>
+<div class="flex items-start justify-between mb-3">
+<div class="w-10 h-10 rounded-lg bg-tertiary-fixed text-tertiary flex items-center justify-center transition-transform group-hover:scale-110">
+<span class="material-symbols-outlined text-[22px]">document_scanner</span>
+</div>
+<span class="px-2 py-0.5 rounded bg-blue-100 text-blue-800 font-label-sm text-[11px] font-semibold">local engine</span>
+</div>
+<h3 class="font-headline-sm text-headline-sm text-on-surface group-hover:text-primary transition-colors">OCR &amp; Searchable PDF</h3>
+<p class="font-body-sm text-body-sm text-on-surface-variant mt-1">Convert scanned paper receipts, invoices, and documents into selectable text.</p>
+</div>
+<div class="mt-4 pt-3 flex items-center justify-between text-on-surface-variant font-label-sm text-label-sm">
+<span class="text-primary font-semibold flex items-center gap-0.5">Use Tool <span class="material-symbols-outlined text-[14px]">arrow_forward</span></span>
+<span class="font-mono text-[10px]">Tesseract</span>
+</div>
+</a>
+<!-- Tool 9: Protect & Unlock PDF -->
+<a class="tool-card group bg-surface-container-lowest p-5 rounded-xl shadow-sm hover:shadow-md transition-all flex flex-col justify-between" data-category="security" href="#">
+<div>
+<div class="flex items-start justify-between mb-3">
+<div class="w-10 h-10 rounded-lg bg-surface-container-high text-on-surface flex items-center justify-center transition-transform group-hover:scale-110">
+<span class="material-symbols-outlined text-[22px]">lock_reset</span>
+</div>
+<span class="px-2 py-0.5 rounded bg-amber-100 text-amber-800 font-label-sm text-[11px] font-semibold">AES-256</span>
+</div>
+<h3 class="font-headline-sm text-headline-sm text-on-surface group-hover:text-primary transition-colors">Protect &amp; Unlock</h3>
+<p class="font-body-sm text-body-sm text-on-surface-variant mt-1">Encrypt documents with enterprise passwords or remove security restrictions.</p>
+</div>
+<div class="mt-4 pt-3 flex items-center justify-between text-on-surface-variant font-label-sm text-label-sm">
+<span class="text-primary font-semibold flex items-center gap-0.5">Use Tool <span class="material-symbols-outlined text-[14px]">arrow_forward</span></span>
+<span class="font-mono text-[10px]">Local Crypto</span>
+</div>
+</a>
+<!-- Tool 10: Delete / Extract Pages -->
+<a class="tool-card group bg-surface-container-lowest p-5 rounded-xl shadow-sm hover:shadow-md transition-all flex flex-col justify-between" data-category="organize" href="#">
+<div>
+<div class="flex items-start justify-between mb-3">
+<div class="w-10 h-10 rounded-lg bg-primary-fixed text-primary flex items-center justify-center transition-transform group-hover:scale-110">
+<span class="material-symbols-outlined text-[22px]">auto_stories</span>
+</div>
+<span class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 font-label-sm text-[11px] font-semibold">on device</span>
+</div>
+<h3 class="font-headline-sm text-headline-sm text-on-surface group-hover:text-primary transition-colors">Delete &amp; Extract Pages</h3>
+<p class="font-body-sm text-body-sm text-on-surface-variant mt-1">Select visual thumbnails to instantly discard unwanted pages from any PDF.</p>
+</div>
+<div class="mt-4 pt-3 flex items-center justify-between text-on-surface-variant font-label-sm text-label-sm">
+<span class="text-primary font-semibold flex items-center gap-0.5">Use Tool <span class="material-symbols-outlined text-[14px]">arrow_forward</span></span>
+<span class="font-mono text-[10px]">WASM</span>
+</div>
+</a>
+<!-- Tool 11: Rotate & Watermark -->
+<a class="tool-card group bg-surface-container-lowest p-5 rounded-xl shadow-sm hover:shadow-md transition-all flex flex-col justify-between" data-category="edit" href="#">
+<div>
+<div class="flex items-start justify-between mb-3">
+<div class="w-10 h-10 rounded-lg bg-secondary-container text-on-secondary-fixed flex items-center justify-center transition-transform group-hover:scale-110">
+<span class="material-symbols-outlined text-[22px]">branding_watermark</span>
+</div>
+<span class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 font-label-sm text-[11px] font-semibold">on device</span>
+</div>
+<h3 class="font-headline-sm text-headline-sm text-on-surface group-hover:text-primary transition-colors">Rotate &amp; Watermark</h3>
+<p class="font-body-sm text-body-sm text-on-surface-variant mt-1">Apply company stamps, copyright markers, or rotate inverted scanned pages.</p>
+</div>
+<div class="mt-4 pt-3 flex items-center justify-between text-on-surface-variant font-label-sm text-label-sm">
+<span class="text-primary font-semibold flex items-center gap-0.5">Use Tool <span class="material-symbols-outlined text-[14px]">arrow_forward</span></span>
+<span class="font-mono text-[10px]">WASM</span>
+</div>
+</a>
+<!-- Tool 12: Thermal Barcode Inverter -->
+<a class="tool-card group bg-surface-container-lowest p-5 rounded-xl shadow-sm hover:shadow-md transition-all flex flex-col justify-between" data-category="crop" href="#">
+<div>
+<div class="flex items-start justify-between mb-3">
+<div class="w-10 h-10 rounded-lg bg-tertiary-fixed text-tertiary flex items-center justify-center transition-transform group-hover:scale-110">
+<span class="material-symbols-outlined text-[22px]">contrast</span>
+</div>
+<span class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 font-label-sm text-[11px] font-semibold">on device</span>
+</div>
+<h3 class="font-headline-sm text-headline-sm text-on-surface group-hover:text-primary transition-colors">Thermal Barcode Sharpener</h3>
+<p class="font-body-sm text-body-sm text-on-surface-variant mt-1">Inverts low-contrast marketplace PDFs to deep black lines for zero scan fails.</p>
+</div>
+<div class="mt-4 pt-3 flex items-center justify-between text-on-surface-variant font-label-sm text-label-sm">
+<span class="text-primary font-semibold flex items-center gap-0.5">Use Tool <span class="material-symbols-outlined text-[14px]">arrow_forward</span></span>
+<span class="font-mono text-[10px]">WASM</span>
+</div>
+</a>
+</div>
+</section>
+<!-- SECTION 4: DEEP FEATURE - EDIT THE PDF ITSELF -->
+<section class="py-16 my-8">
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-space-lg lg:gap-space-xl items-center">
+<!-- Left Column: Editorial explanation -->
+<div class="lg:col-span-5 flex flex-col gap-space-md">
+<span class="font-label-sm text-label-sm text-primary font-bold uppercase tracking-widest">
+          BROWSER NATIVE ENGINE
+        </span>
+<h2 class="font-headline-lg text-headline-lg lg:text-[2.5rem] text-on-surface font-bold leading-tight">
+          Edit the PDF itself, not a degraded copy of it.
+        </h2>
+<p class="font-body-lg text-body-lg text-on-surface-variant">
+          Most free web editors flatten your PDF into lossy images, making text blurry and links unusable. PDFTech directly injects vector instructions into the existing binary stream.
+        </p>
+<!-- Feature List with Crisp Checks -->
+<div class="flex flex-col gap-3 pt-2">
+<div class="flex items-center gap-3">
+<span class="material-symbols-outlined text-primary text-[20px]">check_circle</span>
+<span class="font-body-md text-body-md text-on-surface font-medium">Native Form Fill without rasterization</span>
+</div>
+<div class="flex items-center gap-3">
+<span class="material-symbols-outlined text-primary text-[20px]">check_circle</span>
+<span class="font-body-md text-body-md text-on-surface font-medium">Redact &amp; white-out confidential numbers</span>
+</div>
+<div class="flex items-center gap-3">
+<span class="material-symbols-outlined text-primary text-[20px]">check_circle</span>
+<span class="font-body-md text-body-md text-on-surface font-medium">Add vector pen signatures with zero blur</span>
+</div>
+<div class="flex items-center gap-3">
+<span class="material-symbols-outlined text-primary text-[20px]">check_circle</span>
+<span class="font-body-md text-body-md text-on-surface font-medium">Re-order, rotate, or insert supplementary sheets</span>
+</div>
+</div>
+<div class="pt-4">
+<a class="px-6 py-3 rounded-lg bg-primary hover:bg-primary-container text-on-primary font-label-lg text-label-lg shadow transition-all inline-flex items-center gap-2" href="#">
+<span class="material-symbols-outlined text-[18px]">edit_note</span>
+<span>Open the PDF Editor</span>
+</a>
+</div>
+</div>
+<!-- Right Column: Visual Browser PDF Editor Mockup -->
+<div class="lg:col-span-7">
+<div class="bg-surface-container-lowest rounded-xl shadow-xl overflow-hidden">
+<!-- Editor Toolbar Header -->
+<div class="bg-surface-container-high px-4 py-2.5 flex items-center justify-between">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-primary text-[20px]">description</span>
+<span class="font-label-md text-label-md font-bold text-on-surface">Invoice_Manifest_Batch_#4891.pdf</span>
+</div>
+<!-- Editor Actions Bar -->
+<div class="flex items-center gap-1">
+<span class="p-1.5 rounded hover:bg-surface-container text-on-surface-variant cursor-pointer">
+<span class="material-symbols-outlined text-[18px]">undo</span>
+</span>
+<span class="p-1.5 rounded hover:bg-surface-container text-on-surface-variant cursor-pointer">
+<span class="material-symbols-outlined text-[18px]">redo</span>
+</span>
+<span class="p-1.5 rounded hover:bg-surface-container text-on-surface-variant cursor-pointer">
+<span class="material-symbols-outlined text-[18px]">zoom_in</span>
+</span>
+<button class="ml-2 px-3 py-1 rounded bg-primary text-on-primary font-label-sm text-label-sm font-semibold">
+                Save &amp; Export
+              </button>
+</div>
+</div>
+<!-- Secondary Format Strip -->
+<div class="bg-surface-container px-4 py-1.5 flex items-center gap-3 text-on-surface-variant font-label-sm text-label-sm">
+<span class="flex items-center gap-1 text-primary font-bold"><span class="material-symbols-outlined text-[16px]">draw</span> Sign</span>
+<span class="flex items-center gap-1 hover:text-on-surface cursor-pointer"><span class="material-symbols-outlined text-[16px]">title</span> Text Box</span>
+<span class="flex items-center gap-1 hover:text-on-surface cursor-pointer"><span class="material-symbols-outlined text-[16px]">brush</span> Redact</span>
+<span class="flex items-center gap-1 hover:text-on-surface cursor-pointer"><span class="material-symbols-outlined text-[16px]">check_box</span> Checkmark</span>
+<span class="flex items-center gap-1 hover:text-on-surface cursor-pointer"><span class="material-symbols-outlined text-[16px]">image</span> Insert Stamp</span>
+</div>
+<!-- Interactive Workspace Canvas Preview -->
+<div class="p-8 bg-surface-container-low flex justify-center">
+<div class="w-full max-w-lg bg-surface-container-lowest shadow-md rounded p-6 relative select-none">
+<!-- Dummy Content Representation -->
+<div class="flex justify-between items-center pb-4 mb-4">
+<div>
+<div class="h-4 w-32 bg-on-surface/50 rounded mb-1"></div>
+<div class="h-2.5 w-20 bg-on-surface/30 rounded"></div>
+</div>
+<div class="px-2.5 py-1 rounded bg-emerald-100 text-emerald-800 font-label-sm text-label-sm font-bold">
+                  VERIFIED DISPATCH
+                </div>
+</div>
+<!-- Content Lines -->
+<div class="space-y-3 mb-6">
+<div class="h-2.5 w-full bg-on-surface/20 rounded"></div>
+<div class="h-2.5 w-5/6 bg-on-surface/20 rounded"></div>
+<div class="h-2.5 w-4/6 bg-on-surface/20 rounded"></div>
+</div>
+<!-- Interactive Visual Annotation Overlay 1: Text Injection -->
+<div class="relative inline-block bg-primary/10 rounded px-2.5 py-1 my-2 ring-1 ring-primary">
+<span class="font-body-sm text-body-sm font-semibold text-primary">Warehouse B — Bay 4 Dispatch</span>
+<span class="absolute -top-2 -right-2 w-3.5 h-3.5 rounded-full bg-primary text-on-primary text-[9px] flex items-center justify-center">×</span>
+</div>
+<!-- Interactive Visual Annotation Overlay 2: Pen Signature -->
+<div class="mt-6 pt-4 flex justify-between items-end">
+<div>
+<div class="h-2 w-24 bg-on-surface/30 rounded mb-1"></div>
+<div class="h-2 w-16 bg-on-surface/20 rounded"></div>
+</div>
+<!-- Realistic Inline SVG Signature -->
+<div class="bg-primary/5 p-2 rounded relative">
+<svg class="w-36 h-12 text-primary" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" viewBox="0 0 150 50">
+<path d="M 10 35 C 30 10, 45 45, 60 20 C 70 5, 80 40, 100 25 C 115 15, 125 35, 140 28"></path>
+<path d="M 40 40 L 130 40" stroke-dasharray="3 3" stroke-width="1"></path>
+</svg>
+<span class="absolute bottom-1 right-2 font-mono text-[9px] text-primary">Verified Vector Signature</span>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- SECTION 5: THREE-STEP UNIVERSAL WORKFLOW -->
+<section class="py-14">
+<div class="text-center max-w-2xl mx-auto mb-10">
+<span class="font-label-sm text-label-sm text-primary font-bold uppercase tracking-widest block">EFFORTLESS CADENCE</span>
+<h2 class="font-headline-lg text-headline-lg text-on-surface font-bold">
+        Three clicks from messy PDF to finished output
+      </h2>
+<p class="font-body-md text-body-md text-on-surface-variant mt-2">
+        Designed for operational warehouse staff and quick desk work alike. No training needed.
+      </p>
+</div>
+<div class="grid grid-cols-1 md:grid-cols-3 gap-space-lg">
+<!-- Step 1 Card -->
+<div class="bg-surface-container-lowest p-6 rounded-xl shadow-sm flex flex-col justify-between">
+<div>
+<div class="flex items-center justify-between mb-4">
+<span class="font-display text-[2rem] text-primary font-bold leading-none">01</span>
+<div class="w-10 h-10 rounded-lg bg-surface-container flex items-center justify-center text-on-surface">
+<span class="material-symbols-outlined text-[22px]">upload_file</span>
+</div>
+</div>
+<h3 class="font-headline-sm text-headline-sm text-on-surface">Drop the file in</h3>
+<p class="font-body-sm text-body-sm text-on-surface-variant mt-2 leading-relaxed">
+            Drag files straight from your marketplace dashboard or downloads tray. The document loads straight into browser memory in &lt;100ms.
+          </p>
+</div>
+<div class="mt-6 p-3 bg-surface-container-low rounded-lg text-center font-label-sm text-label-sm text-on-surface-variant">
+          Accepts .pdf, .zip manifests, .jpg
+        </div>
+</div>
+<!-- Step 2 Card -->
+<div class="bg-surface-container-lowest p-6 rounded-xl shadow-sm flex flex-col justify-between">
+<div>
+<div class="flex items-center justify-between mb-4">
+<span class="font-display text-[2rem] text-primary font-bold leading-none">02</span>
+<div class="w-10 h-10 rounded-lg bg-surface-container flex items-center justify-center text-on-surface">
+<span class="material-symbols-outlined text-[22px]">tune</span>
+</div>
+</div>
+<h3 class="font-headline-sm text-headline-sm text-on-surface">Set what you need</h3>
+<p class="font-body-sm text-body-sm text-on-surface-variant mt-2 leading-relaxed">
+            Select 4×6 thermal presets, auto-crop invoice slips, adjust compress sliders, or extract targeted courier batches.
+          </p>
+</div>
+<div class="mt-6 p-3 bg-surface-container-low rounded-lg text-center font-label-sm text-label-sm text-on-surface-variant">
+          1-Click Marketplace Presets
+        </div>
+</div>
+<!-- Step 3 Card -->
+<div class="bg-surface-container-lowest p-6 rounded-xl shadow-sm flex flex-col justify-between">
+<div>
+<div class="flex items-center justify-between mb-4">
+<span class="font-display text-[2rem] text-primary font-bold leading-none">03</span>
+<div class="w-10 h-10 rounded-lg bg-surface-container flex items-center justify-center text-on-surface">
+<span class="material-symbols-outlined text-[22px]">download_done</span>
+</div>
+</div>
+<h3 class="font-headline-sm text-headline-sm text-on-surface">Take the result</h3>
+<p class="font-body-sm text-body-sm text-on-surface-variant mt-2 leading-relaxed">
+            Instant download with zero countdown timers or email gates. Open directly into your thermal printer spooler and peel labels.
+          </p>
+</div>
+<div class="mt-6 p-3 bg-surface-container-low rounded-lg text-center font-label-sm text-label-sm text-on-surface-variant">
+          203 / 300 DPI Raw Thermal Ready
+        </div>
+</div>
+</div>
+</section>
+<!-- SECTION 6: SECURITY & SANDBOXING GUARANTEE -->
+<section class="py-12 my-6">
+<div class="bg-inverse-surface text-inverse-on-surface rounded-2xl p-8 lg:p-12 shadow-xl relative overflow-hidden">
+<!-- Glow ambient accent -->
+<div class="absolute -right-20 -bottom-20 w-80 h-80 bg-primary/20 rounded-full blur-3xl pointer-events-none"></div>
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center relative z-10">
+<div class="lg:col-span-8 flex flex-col gap-3">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-primary-fixed-dim text-[24px]">verified_user</span>
+<span class="font-label-sm text-label-sm uppercase tracking-wider text-primary-fixed-dim font-bold">
+              ZERO-RETENTION ARCHITECTURE
+            </span>
+</div>
+<h2 class="font-headline-lg text-headline-lg lg:text-[2.4rem] font-bold text-inverse-on-surface">
+            Your files are your business. Period.
+          </h2>
+<p class="font-body-lg text-body-lg text-inverse-on-surface/80 max-w-2xl leading-relaxed">
+            Unlike traditional cloud PDF convertors that secretly store copies of your legal contracts, tax invoices, and customer shipping addresses, PDFTech runs inside your browser sandbox using compiled WebAssembly.
+          </p>
+<div class="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-4">
+<div class="flex items-start gap-2.5">
+<span class="material-symbols-outlined text-emerald-400 text-[20px] mt-0.5">lock</span>
+<div>
+<span class="font-label-md text-label-md font-bold text-inverse-on-surface block">No Cloud Uploads</span>
+<span class="text-xs text-inverse-on-surface/70">14 core tools run completely offline in RAM.</span>
+</div>
+</div>
+<div class="flex items-start gap-2.5">
+<span class="material-symbols-outlined text-emerald-400 text-[20px] mt-0.5">delete_sweep</span>
+<div>
+<span class="font-label-md text-label-md font-bold text-inverse-on-surface block">30-Min Auto Scrub</span>
+<span class="text-xs text-inverse-on-surface/70">Server OCR tasks purge files after processing.</span>
+</div>
+</div>
+<div class="flex items-start gap-2.5">
+<span class="material-symbols-outlined text-emerald-400 text-[20px] mt-0.5">shield</span>
+<div>
+<span class="font-label-md text-label-md font-bold text-inverse-on-surface block">ISO 27001 Local</span>
+<span class="text-xs text-inverse-on-surface/70">Compliant with sensitive customer GST records.</span>
+</div>
+</div>
+</div>
+</div>
+<div class="lg:col-span-4 flex flex-col items-center justify-center p-6 bg-inverse-on-surface/5 rounded-xl">
+<div class="text-center flex flex-col items-center gap-2">
+<div class="w-14 h-14 rounded-full bg-primary/20 flex items-center justify-center text-primary-fixed-dim">
+<span class="material-symbols-outlined text-[32px]">offline_bolt</span>
+</div>
+<span class="font-headline-sm text-headline-sm text-inverse-on-surface font-bold">Disconnect your Wi-Fi</span>
+<p class="font-body-sm text-body-sm text-inverse-on-surface/70 text-center">
+              Try it yourself: load PDFTech, unplug your ethernet or turn on Airplane Mode, and watch your PDF crop without a flicker.
+            </p>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- SECTION 7: FREQUENTLY ASKED QUESTIONS -->
+<section class="py-14">
+<div class="max-w-3xl mx-auto flex flex-col gap-space-md">
+<div class="text-center mb-6">
+<span class="font-label-sm text-label-sm text-primary font-bold uppercase tracking-widest block">FREQUENT QUERIES</span>
+<h2 class="font-headline-lg text-headline-lg text-on-surface font-bold">
+          Clear answers for everyday merchants
+        </h2>
+</div>
+<div class="flex flex-col gap-3">
+<!-- FAQ 1 -->
+<div class="bg-surface-container-lowest p-5 rounded-xl shadow-sm">
+<h3 class="font-headline-sm text-headline-sm text-on-surface font-semibold flex items-center justify-between">
+<span>Are these PDF tools genuinely free to use?</span>
+<span class="material-symbols-outlined text-primary text-[20px]">help_outline</span>
+</h3>
+<p class="font-body-sm text-body-sm text-on-surface-variant mt-2 leading-relaxed">Yes, all 21 tools are 100% free with no page limits, watermark overlays, or mandatory sign-up traps. We sustain our infrastructure through optional custom enterprise warehouse integrations.</p>
+</div>
+<!-- FAQ 2 -->
+<div class="bg-surface-container-lowest p-5 rounded-xl shadow-sm">
+<h3 class="font-headline-sm text-headline-sm text-on-surface font-semibold flex items-center justify-between">
+<span>Are my marketplace shipping documents uploaded to your servers?</span>
+<span class="material-symbols-outlined text-primary text-[20px]">help_outline</span>
+</h3>
+<p class="font-body-sm text-body-sm text-on-surface-variant mt-2 leading-relaxed">
+            No. For cropping, splitting, merging, and page rotations, our application runs locally using high-speed WebAssembly inside your browser. Your customer phone numbers, GSTIN details, and shipping records remain strictly on your physical machine.
+          </p>
+</div>
+<!-- FAQ 3 -->
+<div class="bg-surface-container-lowest p-5 rounded-xl shadow-sm">
+<h3 class="font-headline-sm text-headline-sm text-on-surface font-semibold flex items-center justify-between">
+<span>How does the 4×6 thermal crop work for Meesho and Flipkart?</span>
+<span class="material-symbols-outlined text-primary text-[20px]">help_outline</span>
+</h3>
+<p class="font-body-sm text-body-sm text-on-surface-variant mt-2 leading-relaxed">
+            Marketplaces usually generate an A4 PDF with the courier shipping label positioned on the top or upper-left quadrant and tax invoices occupying the remainder. Our engine detects the barcode boundaries, trims off dead margins, rotates to vertical orientation, and scales it exactly to 4×6 inches (100×150mm) for immediate thermal printing.
+          </p>
+</div>
+<!-- FAQ 4 -->
+<div class="bg-surface-container-lowest p-5 rounded-xl shadow-sm">
+<h3 class="font-headline-sm text-headline-sm text-on-surface font-semibold flex items-center justify-between">
+<span>Can I process massive PDF batches with hundreds of pages?</span>
+<span class="material-symbols-outlined text-primary text-[20px]">help_outline</span>
+</h3>
+<p class="font-body-sm text-body-sm text-on-surface-variant mt-2 leading-relaxed">
+            Yes! Our client engine uses streamed page rendering so your browser memory does not overload. Multi-hundred page monthly dispatch manifests process smoothly and export in a few seconds.
+          </p>
+</div>
+</div>
+</div>
+</section>
+<!-- SECTION 8: BOTTOM CTA BANNER -->
+<section class="py-10 mb-12">
+<div class="bg-surface-container rounded-2xl p-8 lg:p-12 text-center flex flex-col items-center gap-space-sm relative overflow-hidden">
+<div class="w-12 h-12 rounded-full bg-primary-fixed flex items-center justify-center text-primary mb-1">
+<span class="material-symbols-outlined text-[28px]">speed</span>
+</div>
+<h2 class="font-headline-lg text-headline-lg text-on-surface font-bold max-w-xl">
+        Ready to print your shipping labels in thermal perfection?
+      </h2>
+<p class="font-body-md text-body-md text-on-surface-variant max-w-md">
+        No account required. Drop your manifest PDF into PDFTech now and test the speed yourself.
+      </p>
+<div class="flex flex-wrap items-center justify-center gap-space-sm pt-2">
+<a class="px-6 py-3 rounded-lg bg-primary hover:bg-primary-container text-on-primary font-label-lg text-label-lg shadow transition-all flex items-center gap-2" href="#interactive-crop-canvas">
+<span class="material-symbols-outlined text-[20px]">crop</span>
+<span>Start Cropping Now</span>
+</a>
+<a class="px-6 py-3 rounded-lg bg-surface-container-lowest hover:bg-surface-container-high text-on-surface font-label-lg text-label-lg transition-all shadow-sm" href="#all-tools-grid">
+          Browse All 21 Tools
+        </a>
+</div>
+</div>
+</section>
+</div>
+<!-- Interactive Client-side Scripting for Tool Catalog Filtering -->
+<script>
+  function filterTools(query) {
+    const term = query.toLowerCase().trim();
+    const cards = document.querySelectorAll('.tool-card');
+    cards.forEach(card => {
+      const text = card.textContent.toLowerCase();
+      if (text.includes(term)) {
+        card.style.display = 'flex';
+      } else {
+        card.style.display = 'none';
+      }
+    });
+  }
+
+  function setActiveCategory(cat, buttonEl) {
+    // Update button styles
+    const buttons = document.querySelectorAll('#tool-filter-buttons button');
+    buttons.forEach(btn => {
+      btn.className = 'px-3.5 py-1.5 rounded-lg bg-surface-container text-on-surface-variant hover:text-on-surface font-label-md text-label-md shrink-0 transition-colors';
+    });
+    buttonEl.className = 'px-3.5 py-1.5 rounded-lg bg-primary text-on-primary font-label-md text-label-md font-semibold shrink-0 transition-colors';
+
+    // Filter cards
+    const cards = document.querySelectorAll('.tool-card');
+    cards.forEach(card => {
+      if (cat === 'all' || card.getAttribute('data-category') === cat) {
+        card.style.display = 'flex';
+      } else {
+        card.style.display = 'none';
+      }
+    });
+  }
+</script></main><footer class="w-full bg-surface-container-low shadow-[0_1px_8px_rgba(0,0,0,0.02)] mt-auto"><div class="max-w-[1440px] mx-auto px-margin py-space-xl"><div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-space-lg pb-space-lg"><div class="lg:col-span-1 flex flex-col gap-space-sm"><div class="flex items-center gap-space-xs"><span class="font-headline-sm text-headline-sm text-on-surface">PDFTech</span><span class="w-2 h-2 rounded-full bg-primary mt-1.5"></span></div><p class="font-body-sm text-body-sm text-on-surface-variant max-w-xs">The ultra-fast PDF utility engine and automated shipping label cropper for multi-channel marketplace merchants.</p><div class="flex items-center gap-2 mt-space-xs text-on-surface-variant"><span class="material-symbols-outlined text-[20px] text-tertiary">shield_with_heart</span><span class="font-label-sm text-label-sm font-semibold">100% Client-Side Processing</span></div></div><div class="flex flex-col gap-space-sm"><h3 class="font-label-lg text-label-lg text-on-surface uppercase tracking-wider">For Sellers</h3><ul class="flex flex-col gap-2 font-body-sm text-body-sm"><li class="flex items-center gap-2"><a class="text-on-surface-variant hover:text-primary transition-colors" data-path="for-sellers" href="#">Meesho Shipping Crop</a><span class="px-1.5 py-0.2 rounded bg-tertiary-fixed text-on-tertiary-fixed font-label-sm text-[10px]">4x6</span></li><li><a class="text-on-surface-variant hover:text-primary transition-colors" data-path="for-sellers" href="#">Flipkart Thermal Splitter</a></li><li><a class="text-on-surface-variant hover:text-primary transition-colors" data-path="for-sellers" href="#">Amazon EasyShip &amp; FBA Labels</a></li><li><a class="text-on-surface-variant hover:text-primary transition-colors" data-path="for-sellers" href="#">Low Shipping Optimization</a></li><li><a class="text-on-surface-variant hover:text-primary transition-colors" data-path="for-sellers" href="#">Bulk Label Inverter</a></li></ul></div><div class="flex flex-col gap-space-sm"><h3 class="font-label-lg text-label-lg text-on-surface uppercase tracking-wider">PDF Tools</h3><ul class="flex flex-col gap-2 font-body-sm text-body-sm"><li><a class="text-on-surface-variant hover:text-primary transition-colors" data-path="pdf-tools" href="#">Merge Documents</a></li><li><a class="text-on-surface-variant hover:text-primary transition-colors" data-path="pdf-tools" href="#">Split &amp; Extract Pages</a></li><li><a class="text-on-surface-variant hover:text-primary transition-colors" data-path="pdf-tools" href="#">Smart PDF Cropper</a></li><li><a class="text-on-surface-variant hover:text-primary transition-colors" data-path="pdf-tools" href="#">Extreme Compress (90%)</a></li><li><a class="text-on-surface-variant hover:text-primary transition-colors" data-path="pdf-tools" href="#">Visual Layout Editor</a></li><li><a class="text-on-surface-variant hover:text-primary transition-colors" data-path="pdf-tools" href="#">Optical Character Reader (OCR)</a></li></ul></div><div class="flex flex-col gap-space-sm"><h3 class="font-label-lg text-label-lg text-on-surface uppercase tracking-wider">Resources</h3><ul class="flex flex-col gap-2 font-body-sm text-body-sm"><li><a class="text-on-surface-variant hover:text-primary transition-colors" data-path="blog" href="#">Seller Tech Blog</a></li><li><a class="text-on-surface-variant hover:text-primary transition-colors" data-path="blog" href="#">Thermal Printer Setup Guides</a></li><li></li><li><a class="text-on-surface-variant hover:text-primary transition-colors" data-path="support" href="#">Merchant Support Desk</a></li><li></li></ul></div><div class="flex flex-col gap-space-sm"><h3 class="font-label-lg text-label-lg text-on-surface uppercase tracking-wider">Company</h3><ul class="flex flex-col gap-2 font-body-sm text-body-sm"><li><a class="text-on-surface-variant hover:text-primary transition-colors" data-path="home" href="#">About PDFTech</a></li><li><a class="text-on-surface-variant hover:text-primary transition-colors" data-path="home" href="#">Security &amp; Local Sandboxing</a></li><li><a class="text-on-surface-variant hover:text-primary transition-colors" data-path="home" href="#">Privacy Policy</a></li><li><a class="text-on-surface-variant hover:text-primary transition-colors" data-path="home" href="#">Terms of Service</a></li><li><a class="text-on-surface-variant hover:text-primary transition-colors" data-path="support" href="#">Contact Operator</a></li></ul></div></div><div class="pt-space-md flex flex-col sm:flex-row items-center justify-between gap-space-sm text-on-surface-variant font-label-md text-label-md"><p>© 2025 PDFTech (pdftech.in &amp; pdfcroppers.com hybrid). Built for e-commerce velocity.</p><div class="flex items-center gap-space-md"><span class="flex items-center gap-1"><span class="material-symbols-outlined text-[16px] text-tertiary">lock</span> ISO 27001 Local Execution</span><span>GDPR Compliant</span><span>Zero Data Retention</span></div></div></div></footer>
+
+</body></html>

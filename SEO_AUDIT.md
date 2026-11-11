@@ -1,5 +1,30 @@
 # PDFTech SEO audit
 
+## Competitive and technical review — 2026-11-11
+
+Reviewed [PDFCropper’s homepage](https://www.pdfcropper.in/), [tool directory](https://www.pdfcropper.in/tools), [Amazon](https://www.pdfcropper.in/tools/amazon-shipping-label-crop), [Flipkart](https://www.pdfcropper.in/tools/flipkart-shipping-label-crop) and [Meesho](https://www.pdfcropper.in/tools/meesho-shipping-label-crop) tools, and [blog index](https://www.pdfcropper.in/blog). The patterns below are visible in public pages; they do not establish keyword volume, traffic, backlinks or ranking causes. The research browser could not fetch PDFTech’s live homepage, tool page or sitemap directly, so technical findings describe the repository and generated site.
+
+| Area | Competitive finding | PDFTech action |
+|---|---|---|
+| Tool intent | Marketplace names appear in URLs, titles, headings and tool links. Each page describes the marketplace’s options. | Keep the existing marketplace URLs. Use marketplace-specific titles, descriptions and visible FAQs; describe only supported options. |
+| Tutorial intent | The Meesho tool links to related posts, and the blog covers concrete problems such as merging labels and invoices. | Keep the existing Flipkart guide. Add Amazon 4×6 printing and Meesho invoice-area cropping guides, with steps for difficult layouts and failed prints. |
+| Discovery | The homepage and tool directory organize tools by marketplace; articles give sellers another route to the tools. | Add a dedicated shipping section to the blog and link to it from the homepage. Each shipping guide links to its tool, and each tool links back. |
+| Crawl signals | Public page content is readable by the research crawler; competitor robots and sitemap could not be verified. | PDFTech generates its guides and tool copy in the initial HTML, lists canonical URLs in the sitemap, and uses permanent redirects for standard path aliases. New articles have published dates and sitemap modification dates. Limit URL substitution to canonical and Open Graph URL tags so other URLs in the template are preserved. |
+| Snippets and rich results | Clear titles and task-specific answers describe what each page offers. | Keep visible FAQs for users. [Google limits FAQ rich results](https://developers.google.com/search/blog/2023/08/howto-faq-changes) to eligible government and health sites; no rich result is expected. |
+
+### Search intent and destination
+
+| Query examples | Primary destination |
+|---|---|
+| Amazon shipping label cropper | `/amazon-label-cropper` |
+| How to print Amazon labels on 4×6 paper; Amazon label prints too small | `/blog/print-amazon-shipping-labels-4x6` |
+| Flipkart shipping label cropper | `/flipkart-label-cropper` |
+| How to keep Flipkart invoices and create picklists | `/blog/flipkart-label-crop-guide` |
+| Meesho shipping label cropper | `/meesho-label-cropper` |
+| How to crop a Meesho label without the invoice; Meesho label crop for scanned PDF | `/blog/crop-meesho-label-without-invoice` |
+
+After deployment, verify the canonical homepage, three tools, and three guides in Search Console URL Inspection. Check that the public sitemap loads, test a trailing-slash redirect and a real 404, and confirm the declared and Google-selected canonicals agree. Compare impressions and clicks by query and landing page over comparable periods. Use field performance data when available; a repository review cannot establish mobile Core Web Vitals. Only expand to new marketplaces when the corresponding PDF layouts are supported and tested.
+
 Audit date: 2026-11-08. Scope: repository source, generated website and local HTTP behavior. The public domain could not be fetched through the research browser, so this report does not claim a live production audit or access to Search Console data.
 
 ## Architecture and initial findings

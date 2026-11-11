@@ -9,7 +9,11 @@ function tool(id,name,category,desc,fields=[],input='pdf',multiple=false){
  return {id,name,category,desc,intro:desc,action:name,fields,input,multiple,extra:true,icon:category==='Convert'?'file-output':category==='Security'?'shield-check':'file-cog',color:'#4388c2',tint:'#edf6ff'};
 }
 export const extraTools = [
- ...[['amazon','Amazon'],['flipkart','Flipkart'],['meesho','Meesho']].map(([market,name])=>tool(`${market}-label-cropper`,`${name} Label Cropper`,'Shipping labels',`Prepare ${name} shipping labels locally for printing. Review the output before printing.`,[pageField,choice('cropMode','Crop mode',[['auto','Marketplace detection / preset'],['custom','Custom rectangle (percentages below)']]),...(market==='flipkart'?[]:[choice('labelOutput','Output size',[['thermal','4×6 inches'],['crop','Fit cropped label']])]),...rect,...(market==='flipkart'?flipkartFields:[])],'pdf',market==='flipkart')),
+ ...[
+  ['amazon','Amazon','Crop Amazon shipping label PDFs to 4×6 inches for thermal printing, or keep the cropped size.'],
+  ['flipkart','Flipkart','Crop Flipkart shipping label PDFs, keep matched invoices and create packing picklists. Print on 4×6-inch labels or A4 sheets.'],
+  ['meesho','Meesho','Crop Meesho shipping label PDFs to remove the invoice area and prepare 4×6-inch labels for printing.']
+ ].map(([market,name,description])=>tool(`${market}-label-cropper`,`${name} Shipping Label Cropper`,'Shipping labels',description,[pageField,choice('cropMode','Crop mode',[['auto','Marketplace detection / preset'],['custom','Custom rectangle (percentages below)']]),...(market==='flipkart'?[]:[choice('labelOutput','Output size',[['thermal','4×6 inches'],['crop','Fit cropped label']])]),...rect,...(market==='flipkart'?flipkartFields:[])],'pdf',market==='flipkart')),
  tool('delete-pages','Delete pages','Organize','Remove selected pages while keeping the rest.',[pageField]),
  tool('reverse-pages','Reverse pages','Organize','Reverse the order of every page.'),
  tool('duplicate-pages','Duplicate pages','Organize','Append copies of the selected pages.',[pageField]),
