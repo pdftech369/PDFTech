@@ -147,7 +147,18 @@ relatedGroups.push(
  ['svg-to-pdf','image-to-pdf','pdf-to-svg','pdf-to-png'],
  ['word-to-pdf','excel-to-pdf','powerpoint-to-pdf','odt-to-pdf','ods-to-pdf','odp-to-pdf','rtf-to-pdf','odg-to-pdf']
 );
+const relatedToolOverrides = {
+ 'edit-pdf': ['watermark-pdf', 'sign-pdf', 'form-filler'],
+ 'flatten-pdf': ['remove-annotations', 'form-filler', 'form-fields'],
+ 'delete-pages': ['remove-blank-pages', 'organize-pdf', 'split-pdf'],
+ 'pdf-to-svg': ['svg-to-pdf', 'pdf-to-png', 'extract-images'],
+ 'powerpoint-to-pdf': ['odp-to-pdf', 'odg-to-pdf', 'pdf-to-pptx'],
+ 'excel-to-pdf': ['ods-to-pdf', 'csv-to-pdf', 'pdf-to-excel'],
+ 'word-to-pdf': ['rtf-to-pdf', 'odt-to-pdf', 'pdf-to-word']
+};
 export function relatedTools(tool){
+ const overrides=relatedToolOverrides[tool.id];
+ if(overrides)return overrides.map(id=>tools.find(t=>t.id===id));
  const ids=relatedGroups.find(group=>group.includes(tool.id));
  return (ids?ids.filter(id=>id!==tool.id).map(id=>tools.find(t=>t.id===id)):tools.filter(t=>t.category===tool.category&&t.id!==tool.id)).slice(0,3);
 }
