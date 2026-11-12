@@ -1,4 +1,4 @@
-import { mkdirSync, readFileSync, writeFileSync, copyFileSync } from 'node:fs';
+import { mkdirSync, readFileSync, writeFileSync, copyFileSync, cpSync } from 'node:fs';
 import { tools } from '../src/tools.js';
 import { homeHtml } from '../src/home-content.js';
 import { esc, toolInfo, toolContent, toolSchema, siteSchema, origin, homeTitle, homeDescription } from '../src/tool-content.js';
@@ -16,6 +16,7 @@ const config={
 if(config.gaId&&!/^G-[A-Z0-9]+$/.test(config.gaId))throw new Error('Invalid GA_MEASUREMENT_ID');
 if(config.contactEmail&&!/^[^\s@<>"'&]+@[^\s@<>"'&]+\.[^\s@<>"'&]+$/.test(config.contactEmail))throw new Error('Invalid contact email');
 const template=configureTemplate(readFileSync('src/index.html','utf8'),config);
+cpSync('assets/flipkart-example','dist/examples/flipkart',{recursive:true});
 const writePage=(path,html)=>{mkdirSync('dist/'+path,{recursive:true});writeFileSync('dist/'+(path?path+'/':'')+'index.html',html);};
 writePage('',renderPage(template,{title:homeTitle,description:homeDescription,content:homeHtml(),interactive:true}));
 for(const tool of tools){

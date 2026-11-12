@@ -193,3 +193,14 @@ body:has(.home-page) .header .primary:hover,
   .home-hero, .home-editor { grid-template-columns: minmax(0, 1fr); }
   .home-page .tool-card { flex-direction: row; }
 }
+
+.label-example-image {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  border-radius: 8px;
+}
+
+#worked-example figure {
+  margin: 16px 0;
+}

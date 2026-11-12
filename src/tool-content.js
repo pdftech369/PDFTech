@@ -1,8 +1,8 @@
 import { tools, acceptedInput } from './tools.js';
 export const esc=value=>String(value).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 export const origin='https://pdftech.in';
-export const homeTitle='Free PDF Tools & Shipping Label Croppers | PDFTech';
-export const homeDescription='Merge, compress, convert and sign PDFs, or crop Amazon, Flipkart and Meesho shipping labels. Free browser tools with no sign-up.';
+export const homeTitle='Free PDF Tools Online & 4×6 Label Croppers | PDFTech';
+export const homeDescription='Merge, split, compress, convert, and sign PDFs online. Crop Amazon, Flipkart, and Meesho labels for 4×6 thermal printing. Free browser tools with no sign-up.';
 export const siteSchema=[{'@type':'Organization','@id':origin+'/#organization',name:'PDFTech',url:origin+'/',logo:origin+'/favicon.svg'},{'@type':'WebSite','@id':origin+'/#website',name:'PDFTech',url:origin+'/',inLanguage:'en',publisher:{'@id':origin+'/#organization'}}];
 export const jsonLd=graph=>JSON.stringify({'@context':'https://schema.org','@graph':graph}).replaceAll('<','\\u003c');
 
@@ -172,6 +172,14 @@ const labelGuides={
  'flipkart-label-cropper':['flipkart-label-crop-guide','Read the Flipkart label crop, invoice and picklist guide'],
  'meesho-label-cropper':['crop-meesho-label-without-invoice','How to crop a Meesho shipping label without the invoice']
 };
+const searchMetadata={
+ 'amazon-label-cropper':{title:'Amazon Label Cropper for 4×6 Thermal Printing | PDFTech',description:'Crop Amazon shipping label PDFs to 4×6 inches for a thermal printer. Trim margins on supported labels or choose a custom crop for a combined label and invoice.'},
+ 'flipkart-label-cropper':{title:'Flipkart Label Cropper for 4×6 Thermal & A4 | PDFTech',description:'Crop Flipkart shipping label PDFs for 4×6 thermal or A4 printing. Keep matched invoices, sort labels by courier, and generate SKU picklists in your browser.'},
+ 'meesho-label-cropper':{title:'Meesho Label Cropper Without Invoice | PDFTech',description:'Crop a Meesho shipping label without the invoice. Use automatic detection on supported PDFs or select the label manually, then download for 4×6 thermal printing.'},
+ 'crop-pdf':{title:'Crop PDF Online and Trim Page Margins | PDFTech',description:'Crop PDF pages online by setting a visible crop rectangle. Trim blank margins or fit a specific area, such as a shipping label.'},
+ 'compress-pdf':{title:'Compress PDF Online and Reduce File Size | PDFTech',description:'Reduce PDF file size in your browser for email and uploads. Choose balanced compression, a smaller file, or clearer pages.'},
+ 'ocr-pdf':{title:'OCR PDF Online and Make Scans Searchable | PDFTech',description:'Recognize English text in scanned PDF pages. Export plain text or download a searchable PDF using browser-based OCR.'}
+};
 export function toolInfo(tool){
  if(!notes[tool.id])throw new Error('Missing factual tool guidance: '+tool.id);
  const formats=tool.image?'JPG and PNG images':acceptedInput[tool.input]||'Unprotected PDF files';
@@ -189,16 +197,28 @@ export function toolInfo(tool){
  }[tool.id]||'Review the selected input and the operation described below.');
  const intro=officeDetails[tool.id]?`Convert ${tool.name.replace(' to PDF','')} files to PDF locally using the browser Office engine. Review pagination and formatting before sharing the download.`:tool.intro;
  const labelFaq=labelFaqs[tool.id];
- const description=labelFaq?`${intro} Free, with no sign-up.`:`${tool.name} with PDFTech. ${intro} ${tool.id==='sign-pdf'?'Add a visual signature in your browser.':'No sign-up required.'}`;
+ const metadata=searchMetadata[tool.id];
+ const description=metadata?.description ?? `${tool.name} with PDFTech. ${intro} ${tool.id==='sign-pdf'?'Add a visual signature in your browser.':'No sign-up required.'}`;
  const steps=[`Open ${tool.name} and choose ${tool.multiple?'your files':'your file'} (${formats}).`,settings,`Select “${tool.action}” and keep the tab open while processing finishes.`,`Download the result and check ${tool.id==='fingerprint-pdf'?'the checksum against the intended original file':'its content before sharing; retain your original file'}.`];
  if(tool.id==='flipkart-label-cropper')steps.splice(1,2,'Choose a print layout and enable Keep Invoice, sorting or picklists if needed.','Select “Generate labels” and preview the result before downloading.');
  const faqs=[{question:`What does PDFTech’s ${tool.name} tool do?`,answer:intro},{question:`What should I check when using ${tool.name}?`,answer:notes[tool.id]},{question:`Does ${tool.name} upload my document for processing?`,answer:`No. Server upload storage is disabled for this deployment. Document processing runs in your browser. Engine assets may download, and optional consented analytics is separate from document processing. See the privacy policy.`}];
  if(labelFaq)faqs.splice(1,0,labelFaq);
- return{title:labelFaq?`Free ${tool.name} | PDFTech`:`${tool.name} Online Free | PDFTech`,description,intro,note:notes[tool.id],formats,settings,steps,faqs,related:relatedTools(tool)};
+ return{title:metadata?.title ?? `${tool.name} Online Free | PDFTech`,description,intro,note:notes[tool.id],formats,settings,steps,faqs,related:relatedTools(tool)};
 }
+const flipkartExample = `<section id="worked-example">
+ <h2>Example of cropping a Flipkart label for 4×6 thermal printing</h2>
+ <p>Try this synthetic seller order to see how PDFTech crops a Flipkart shipping label from an A4 PDF. Choose 4×6 thermal for a label printer. Turn off Keep Invoice for a label-only PDF, or enable it to place the matched tax invoice on the next page.</p>
+ <figure><img class="label-example-image" src="/examples/flipkart/before-after.png" width="800" height="530" loading="lazy" alt="Original A4 order PDF with an invoice below the label, beside the cropped 4 by 6 inch label"><figcaption>Output from PDFTech using sample data.</figcaption></figure>
+ <ul>
+  <li><a href="/examples/flipkart/sample-order.pdf" download>Download the synthetic A4 order PDF</a></li>
+  <li><a href="/examples/flipkart/label-4x6.pdf" download>Download the cropped 4 × 6 label</a></li>
+  <li><a href="/examples/flipkart/label-with-invoice.pdf" download>Download the label and matched invoice</a></li>
+ </ul>
+</section>`;
+
 export function toolContent(tool){
  const info=toolInfo(tool),guide=labelGuides[tool.id];
- return `<article class="seo-content" aria-label="${esc(tool.name)} guide"><section><h2>What does ${esc(tool.name)} do?</h2><p>${esc(info.intro)}</p></section><section><h2>How to use ${esc(tool.name)}</h2><ol>${info.steps.map(step=>`<li>${esc(step)}</li>`).join('')}</ol></section><section><h2>Supported files and settings</h2><p><strong>Input:</strong> ${esc(info.formats)}.</p><p>${esc(info.settings)}</p><h3>Important limitations</h3><p>${esc(info.note)}</p><p>Up to 50 MB per file, 100 MB and 30 files per task. Ordinary PDFs support up to 500 pages; image processing is limited to 100 pages and a cumulative pixel budget. Available device memory may impose a lower practical limit.</p></section><section><h2>${esc(tool.name)} questions</h2>${info.faqs.map(faq=>`<details><summary>${esc(faq.question)}</summary><p>${esc(faq.answer)}</p></details>`).join('')}</section><section><h2>Related PDF tools</h2><div class="seo-related">${info.related.map(t=>`<a href="/${t.id}"><strong>${esc(t.name)}</strong><span>${esc(t.desc)}</span></a>`).join('')}</div>${guide?`<p><a href="/blog/${guide[0]}">${esc(guide[1])}</a></p>`:''}<p><a href="/blog">Read PDFTech’s document guides</a> · <a href="/faq">General questions and limits</a> · <a href="/privacy-policy">Privacy policy</a></p></section></article>`;
+ return `<article class="seo-content" aria-label="${esc(tool.name)} guide"><section><h2>What does ${esc(tool.name)} do?</h2><p>${esc(info.intro)}</p></section><section><h2>How to use ${esc(tool.name)}</h2><ol>${info.steps.map(step=>`<li>${esc(step)}</li>`).join('')}</ol></section>${tool.id==='flipkart-label-cropper'?flipkartExample:''}<section><h2>Supported files and settings</h2><p><strong>Input:</strong> ${esc(info.formats)}.</p><p>${esc(info.settings)}</p><h3>Important limitations</h3><p>${esc(info.note)}</p><p>Up to 50 MB per file, 100 MB and 30 files per task. Ordinary PDFs support up to 500 pages; image processing is limited to 100 pages and a cumulative pixel budget. Available device memory may impose a lower practical limit.</p></section><section><h2>${esc(tool.name)} questions</h2>${info.faqs.map(faq=>`<details><summary>${esc(faq.question)}</summary><p>${esc(faq.answer)}</p></details>`).join('')}</section><section><h2>Related PDF tools</h2><div class="seo-related">${info.related.map(t=>`<a href="/${t.id}"><strong>${esc(t.name)}</strong><span>${esc(t.desc)}</span></a>`).join('')}</div>${guide?`<p><a href="/blog/${guide[0]}">${esc(guide[1])}</a></p>`:''}<p><a href="/blog">Read PDFTech’s document guides</a> · <a href="/faq">General questions and limits</a> · <a href="/privacy-policy">Privacy policy</a></p></section></article>`;
 }
 export function toolSchema(tool){
  const info=toolInfo(tool),url=origin+'/'+tool.id;

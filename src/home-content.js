@@ -5,7 +5,7 @@ export function homeMarkup(){return `<div class="home-page">
   <div class="home-hero-copy">
    <div class="eyebrow">Free browser-based PDF tools</div>
    <h1>Free PDF tools <span>and shipping label croppers</span></h1>
-   <p>Merge, compress, convert and sign PDFs, or crop shipping labels for Amazon, Flipkart and Meesho.</p>
+   <p>Merge or split PDFs, reduce PDF file size, convert JPG to PDF, and sign documents in your browser. Crop Amazon, Flipkart, and Meesho shipping label PDFs for 4×6 thermal printing.</p>
    <div class="home-actions"><a class="button primary" href="#all-tools">Find your tool</a><a class="button secondary" href="#shipping-labels">I sell on marketplaces</a></div>
    <div class="hero-checks"><span>Free to use</span><span>No sign-up needed</span><span>Browser-based processing</span></div>
   </div>
@@ -19,10 +19,21 @@ export function homeMarkup(){return `<div class="home-page">
   </div>
  </div></section>
  <section class="container tool-section" id="shipping-labels"><div class="home-seller">
-  <div class="center-heading"><div class="eyebrow">For marketplace sellers</div><h2>From marketplace PDFs to print-ready labels</h2><p>Choose the marketplace that issued your shipping label PDF.</p></div>
+  <div class="center-heading"><div class="eyebrow">For marketplace sellers</div><h2>Crop shipping labels for 4×6 thermal printing</h2><p>Crop Amazon or Meesho labels to 4×6 inches. For Flipkart seller PDFs, you can also print labels on A4, keep matched tax invoices, sort by courier, and create SKU picklists.</p></div>
   <div class="seo-related">${tools.filter(t=>t.category==='Shipping labels').map(t=>`<a href="/${t.id}"><strong>${t.name}</strong><span>${t.desc}</span></a>`).join('')}</div>
   <div class="home-actions"><a class="button secondary small" href="/blog#shipping-guides">Shipping label guides</a></div>
  </div></section>
+ <section class="container tool-section" aria-labelledby="popular-pdf-tasks">
+  <div class="section-heading"><div><h2 id="popular-pdf-tasks">Popular PDF tasks</h2></div></div>
+  <div class="seo-related">
+   <a href="/merge-pdf"><strong>Merge PDF files</strong><span>Combine multiple PDFs in the order you choose.</span></a>
+   <a href="/compress-pdf"><strong>Compress a PDF</strong><span>Reduce PDF file size for uploads and email.</span></a>
+   <a href="/crop-pdf"><strong>Crop PDF pages</strong><span>Trim visible page margins or select a label area.</span></a>
+   <a href="/jpg-to-pdf"><strong>Convert JPG to PDF</strong><span>Combine JPG and PNG images into one PDF.</span></a>
+   <a href="/pdf-to-word"><strong>Extract PDF text to Word</strong><span>Export selectable text as an editable DOCX.</span></a>
+   <a href="/ocr-pdf"><strong>Make a scanned PDF searchable</strong><span>Use English OCR to recognize text in scanned pages.</span></a>
+  </div>
+ </section>
  <section class="container tool-section" id="all-tools"><div class="section-heading"><div><h2>All PDF tools</h2><p>Search or filter by category.</p></div><label class="search">${icon('search')}<input id="tool-search" type="search" placeholder="Find a PDF tool…" aria-label="Search PDF tools"></label></div><div class="filters" role="group" aria-label="Tool categories">${['All tools','Shipping labels','Organize','Convert','Edit & sign','Optimize','Security'].map((name,i)=>`<button class="filter ${i===0?'active':''}" data-category="${name}" aria-pressed="${i===0}">${name}</button>`).join('')}</div><div class="tool-grid" id="tool-grid"></div><p class="tool-footnote">${icon('shield-check')} Document processing runs in your browser. Server storage is disabled.</p></section>
  <section class="container home-editor">
   <div><div class="eyebrow">PDF editing and signing</div><h2>Add text or a signature to a PDF</h2><p>Place notes and signatures where you need them, then save the finished document to your device.</p>
