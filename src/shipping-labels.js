@@ -34,7 +34,7 @@ export function shippingBounds(market, page, items, options) {
  return {left:c.x,bottom,width:c.width,height:c.y+c.height-bottom};
 }
 
-async function amazonContentBounds(renderedPage,page){
+export async function amazonContentBounds(renderedPage,page){
  const c=page.getCropBox();
  // Already label-sized: keep its existing quiet zones and page geometry.
  if(c.width<=306&&c.height<=450)return {left:c.x,bottom:c.y,width:c.width,height:c.height};

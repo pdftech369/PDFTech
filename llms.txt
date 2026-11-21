@@ -48,7 +48,7 @@
 - [Watermark PDF](https://pdftech.in/watermark-pdf): Add a subtle text watermark to your PDF pages.
 - [Page numbers](https://pdftech.in/number-pdf): Add page numbers to the bottom of your PDF pages.
 - [PDF to Text](https://pdftech.in/pdf-to-text): Extract selectable text into a plain text file.
-- [Amazon Shipping Label Cropper](https://pdftech.in/amazon-label-cropper): Crop Amazon shipping label PDFs to 4×6 inches for thermal printing, or keep the cropped size.
+- [Amazon Shipping Label Cropper](https://pdftech.in/amazon-label-cropper): Crop Amazon shipping labels, keep matched invoices and create SKU picklists. Print on 4×6-inch labels or A4 sheets.
 - [Flipkart Shipping Label Cropper](https://pdftech.in/flipkart-label-cropper): Crop Flipkart shipping label PDFs, keep matched invoices and create packing picklists. Print on 4×6-inch labels or A4 sheets.
 - [Meesho Shipping Label Cropper](https://pdftech.in/meesho-label-cropper): Crop Meesho shipping label PDFs to remove the invoice area and prepare 4×6-inch labels for printing.
 - [Delete pages](https://pdftech.in/delete-pages): Remove selected pages while keeping the rest.

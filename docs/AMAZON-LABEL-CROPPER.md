@@ -1,26 +1,21 @@
 # Amazon label cropper
 
-## Reference review
+## Reference and implementation
 
-Reviewed on 2026-11-08:
+The public [Amazon cropper](https://pdfcroppers.com/amazon/) and [Amazon crop guide](https://pdfcroppers.com/blog/how-to-crop-amazon-label/) describe multiple PDFs, automatic cropping, SKU and quantity annotations, optional invoices, courier grouping, packing summaries, and thermal or A4 printing. The supplied settings screenshot specifies the controls and the default picklist interval of 15. The reference requires Google sign-in for processed downloads, so its generated PDF layout and exact sorting and reporting rules could not be inspected.
 
-- [Seller Help Amazon label workflow](https://bhintika.com/seller-help/blog/amazon-shipping-label-crop-4x6): its documented Easy Ship example separates shipping-label pages from invoice pages and prepares thermal output. It is a workflow reference, not a promise that every Amazon export has the same layout.
-- [QuadratClown's MIT shipping-label cropper](https://github.com/QuadratClown/shipping-label-cropper): confirms a browser-only PDF cropping approach using existing PDF tooling, with presets/custom formats. Its advertised presets target other carriers, so they are not used as Amazon coordinates.
-- [Amazon Seller Central printing guidance](https://sellercentral.amazon.com/help/hub/reference/external/TLAXXN7A5CW492B?locale=en-US): labels are obtained through the seller shipping workflow. We do not connect to Seller Central, book shipments or assert support for every region/carrier export.
+PDFTech uses the Flipkart workspace and PDF output layer for uploads, settings, original and processed previews, reports, PDFs, and ZIP downloads. The browser OCR engine reads image-only label pages. The pixels are used for recognition and finding the crop bounds. The output embeds the original label artwork.
 
-PDFTech uses an independent implementation in the existing shared `src/shipping-labels.js` module. No competitor backend, UI, branding, compiled application code or new dependency is copied. The Amazon, Flipkart and Meesho entries use the same catalog, workspace, file picker, settings, preview and PDF download structure.
+## Amazon rules
 
-## Supported Amazon behavior
+- **Sorting** groups by courier, then SKU and quantity, with source order breaking ties. Multi order at bottom applies across the whole output and uses distinct order IDs on one label or an explicit multi-order marker.
+- **Review orders** match pasted or imported order IDs or tracking IDs. Matches go into separate PDFs, and the summary shows unmatched identifiers.
+- **Invoices** match by exact order ID, preferring the same source PDF if there is more than one candidate. Matched invoice data supplies SKU, quantity and listing name even when the invoice page is omitted. Keep Invoice includes the matched pages after the label's print sheet. Ambiguous or unmatched supplied invoices stop generation when Keep Invoice is selected.
+- **Picklists** count distinct orders within each batch and fall back to one order per label when the ID is missing. The final partial batch gets a picklist. Repeat customer orders are listed when the same shipping identity has distinct orders.
+- **Printing** supports 4×6 thermal, original crop size and four-up A4. The optional listing name, local timestamp and label number appear in a band below the artwork. The results panel opens each output PDF in the browser PDF viewer for printing.
 
-- Auto mode requires selectable shipping markers. Invoice-only pages are omitted, including invoices that contain a shipping address.
-- Pages with both invoice headings and strong shipping/tracking markers stop with a request to use custom bounds. We do not guess where an invoice ends on an unrecognized combined layout.
-- A4 and other larger label-only pages are rendered temporarily to find visible artwork bounds. A nine-point margin preserves space around borders and barcode quiet zones. The result embeds the original PDF artwork, rather than saving the detection raster as the label.
-- Already label-sized portrait pages retain their full bounds. Output can preserve the cropped size or fit proportionally onto 288 × 432 PDF points (4 × 6 inches).
-- Custom percentage coordinates remain available for scanned or unusual layouts, measured from the visible page's top-left corner. Users select the relevant pages explicitly in custom mode.
-- Rotated input must first be normalized using Rotate PDF. Unknown or unrecognized auto layouts stop rather than silently dropping pages.
+## Validated layout and limits
 
-## Validation and limitations
+The supplied 10-page Seller Central PDF alternates image-only Amazon Shipping labels with searchable tax invoices. Local OCR identified all five labels and all five order IDs, including instances where OCR missed an order-ID dash. Every label matched its invoice and the invoice parser read all six product rows.
 
-The unit tests cover marketplace bounds, addressed invoices, ambiguity rejection, page ordering, custom crops and resource cleanup. A real PDF.js/pdf-lib test creates an A4 demonstration label with vector barcode-like artwork, a separate addressed invoice, and an existing thermal label. It checks cropped dimensions, readable output, skipped invoice content and 4×6 export. The fixture is explicitly marked not valid for shipping and contains synthetic customer details.
-
-This is not a universal Amazon-layout detector. Footers outside the label can enlarge the detected bounds. Image-only pages need custom mode, and combined labels/invoices need a verified custom rectangle. Keep originals, review every output page and scan a printed test barcode before printing a batch at Actual Size (100%). Cropping is not secure redaction. SKU extraction, sorting, courier integration and booking are not included.
+Automatic support depends on recognizable shipping markers and invoice structure. Use top-left percentage coordinates and select the label pages for unrecognized layouts or a label and invoice on one page. In custom mode, supported separate invoice pages can still be matched from selectable text. Invoice SKU extraction currently requires a selectable-text product table with recognizable Description, Qty and Unit headers.

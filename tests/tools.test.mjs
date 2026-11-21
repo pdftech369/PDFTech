@@ -47,7 +47,7 @@ test('shipping croppers run through the real PDF.js processing pipeline',async()
   if(market==='amazon')doc.addPage().drawText('Tax Invoice',{x:20,y:600});
   if(market==='meesho')p.drawText('Original For Recipient',{x:20,y:400,size:12});
   const data=await doc.save(),item=await inspectFile(new File([data],market+'.pdf'));
-  const result=await run(market+'-label-cropper',{pages:`1-${item.count}`,...(market==='flipkart'?{cropMode:'custom',paperLayout:'thermal'}:{})},[item]);
+  const result=await run(market+'-label-cropper',{pages:`1-${item.count}`,...(market==='flipkart'?{cropMode:'custom',paperLayout:'thermal'}:{}),...(market==='amazon'?{picklists:'false'}:{})},[item]);
   const output=await asPdf(result);assert.equal(output.getPageCount(),1);assert.deepEqual(output.getPage(0).getSize(),{width:288,height:432});
  }
 });
@@ -63,12 +63,12 @@ test('Amazon crops A4 whitespace, skips addressed invoices and preserves printab
  const thermal=doc.addPage([288,432]);thermal.drawText('Ship To: SAMPLE TWO',{x:25,y:380,size:11});thermal.drawText('Tracking ID: DEMO456',{x:25,y:350,size:11});
  const bytes=await doc.save();writeFileSync('.test-output/amazon-demo.pdf',bytes);
  const item=await inspectFile(new File([bytes],'amazon-demo.pdf'));
- const result=await run('amazon-label-cropper',{pages:'1-3',labelOutput:'crop'},[item]);
+ const result=await run('amazon-label-cropper',{pages:'1-3',paperLayout:'crop',picklists:'false'},[item]);
  const output=await asPdf(result);assert.equal(output.getPageCount(),2);
  const first=output.getPage(0).getSize();assert.ok(first.width>260&&first.width<285);assert.ok(first.height>330&&first.height<355);
  assert.deepEqual(output.getPage(1).getSize(),{width:288,height:432});
  const readable=await textOf(result);assert.match(readable,/TEST123456789/);assert.match(readable,/SAMPLE TWO/);assert.doesNotMatch(readable,/Tax Invoice/);
- const print=await run('amazon-label-cropper',{pages:'1-3'},[item]);
+ const print=await run('amazon-label-cropper',{pages:'1-3',picklists:'false'},[item]);
  const printed=await asPdf(print);assert.equal(printed.getPageCount(),2);assert.deepEqual(printed.getPage(0).getSize(),{width:288,height:432});
  writeFileSync('.test-output/amazon-demo-cropped.pdf',new Uint8Array(await print.blob.arrayBuffer()));
 });

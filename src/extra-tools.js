@@ -61,6 +61,11 @@ export async function processExtra(t,items,o,progress,{parsePages,loadRendered})
    const {processFlipkart}=await import('./flipkart-processing.js');
    return processFlipkart(items,o,progress,{parsePages,loadRendered});
   }
+  if(id==='amazon-label-cropper'){
+   const {analyzeAmazon}=await import('./amazon-processing.js');
+   const {packageLabelOutputs}=await import('./flipkart-processing.js');
+   return packageLabelOutputs(await analyzeAmazon(items,o,progress,{parsePages,loadRendered}),progress,'Amazon');
+  }
   const {cropShippingLabels}=await import('./shipping-labels.js');
   return cropShippingLabels(t,first,o,progress,{parsePages,loadRendered});
  }

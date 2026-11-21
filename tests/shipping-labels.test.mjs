@@ -2,6 +2,8 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { PDFDocument, degrees } from 'pdf-lib';
 import { shippingBounds, cropShippingLabels } from '../src/shipping-labels.js';
+import { analyzeAmazon } from '../src/amazon-processing.js';
+import { packageLabelOutputs } from '../src/flipkart-processing.js';
 import { tools, parsePages } from '../src/tools.js';
 const text=(str,y=400)=>({str,transform:[1,0,0,12,20,y],height:12});
 async function fixture(count=1){const pdf=await PDFDocument.create();for(let i=0;i<count;i++)pdf.addPage([595.28,841.89]).drawText('Label '+(i+1));return pdf;}
@@ -33,4 +35,34 @@ test('unrecognized pages stop output and release the PDF renderer',async()=>{
  const source=await fixture(),data=await source.save();let destroyed=false;
  await assert.rejects(()=>cropShippingLabels(tools.find(t=>t.id==='amazon-label-cropper'),{data,file:{name:'unknown.pdf'}},options,()=>{},{parsePages,loadRendered:async()=>({getPage:async()=>({getTextContent:async()=>({items:[]})}),destroy:async()=>{destroyed=true;}})}),/Page 1/);
  assert.ok(destroyed);
+});
+
+test('Amazon matches image-only labels by OCR order ID and extracts staggered invoice rows',async()=>{
+ const source=await fixture(2);
+ source.getPage(0).setSize(288,432);
+ const cell=(str,x,y)=>({str,transform:[1,0,0,12,x,y]});
+ const invoice=[
+  cell('Tax Invoice',20,750),cell('Order Number: 123-4567890-1234567',20,700),
+  cell('Description',58,414),cell('Unit',325,420),cell('Qty',367,414),
+  cell('1',48,394),cell('First part of listing',58,396),cell('name | B012345678 ( SAMPLE-SKU )',58,385),cell('2',373,380),
+  cell('2',48,365),cell('Another listing | B012345679 ( OTHER-SKU )',58,367),cell('1',373,355),
+  cell('TOTAL:',44,340),
+ ];
+ const item={data:await source.save(),file:{name:'amazon-test.pdf'}};
+ let terminated=false;
+ const analysis=await analyzeAmazon([item],{keepInvoice:true,listingName:true,picklistInterval:'1'},()=>{},{
+  parsePages,
+  loadRendered:async()=>({getPage:async n=>({getTextContent:async()=>({items:n===1?[]:invoice})}),destroy:async()=>{}}),
+  createOCR:async()=>({terminate:async()=>{terminated=true;}}),
+  readImage:async()=> 'AWB 123456789012\nOrder Id: 1234567890 — 1234567\nSold on: www.amazon.in ATSPL',
+ });
+ assert.ok(terminated);
+ assert.deepEqual(analysis.records[0].products,[
+  {sku:'SAMPLE-SKU',product:'First part of listing name',quantity:2},
+  {sku:'OTHER-SKU',product:'Another listing',quantity:1},
+ ]);
+ assert.equal(analysis.records[0].invoiceRefs.length,1);
+ const result=await packageLabelOutputs(analysis,()=>{},'Amazon');
+ assert.equal(result.summary.pages,3);
+ assert.equal(result.summary.picklists,1);
 });

@@ -1,4 +1,4 @@
-import { flipkartFields } from './flipkart-settings.js';
+import { amazonFields, flipkartFields, usesLabelWorkspace } from './flipkart-settings.js';
 const pageField = ['pages','Pages','text',''];
 const number = (key,label,value,min,max) => [key,label,'number',String(value),min,max];
 const text = (key,label,value='') => [key,label,'text',value];
@@ -106,10 +106,14 @@ function tool(id,name,category,desc,fields=[],input='pdf',multiple=false){
 }
 export const extraTools = [
  ...[
-  ['amazon','Amazon','Crop Amazon shipping label PDFs to 4×6 inches for thermal printing, or keep the cropped size.'],
+  ['amazon','Amazon','Crop Amazon shipping labels, keep matched invoices and create SKU picklists. Print on 4×6-inch labels or A4 sheets.'],
   ['flipkart','Flipkart','Crop Flipkart shipping label PDFs, keep matched invoices and create packing picklists. Print on 4×6-inch labels or A4 sheets.'],
   ['meesho','Meesho','Crop Meesho shipping label PDFs to remove the invoice area and prepare 4×6-inch labels for printing.']
- ].map(([market,name,description])=>tool(`${market}-label-cropper`,`${name} Shipping Label Cropper`,'Shipping labels',description,[pageField,choice('cropMode','Crop mode',[['auto','Marketplace detection / preset'],['custom','Custom rectangle (percentages below)']]),...(market==='flipkart'?[]:[choice('labelOutput','Output size',[['thermal','4×6 inches'],['crop','Fit cropped label']])]),...rect,...(market==='flipkart'?flipkartFields:[])],'pdf',market==='flipkart')),
+ ].map(([market,name,description])=>{
+  const id=`${market}-label-cropper`;
+  const fields=market==='amazon'?amazonFields:market==='flipkart'?flipkartFields:[choice('labelOutput','Output size',[['thermal','4×6 inches'],['crop','Fit cropped label']])];
+  return tool(id,`${name} Shipping Label Cropper`,'Shipping labels',description,[pageField,choice('cropMode','Crop mode',[['auto','Marketplace detection / preset'],['custom','Custom rectangle (percentages below)']]),...rect,...fields],'pdf',usesLabelWorkspace(id));
+ }),
  tool('delete-pages','Delete pages','Organize','Remove selected pages while keeping the rest.',[pageField]),
  tool('reverse-pages','Reverse pages','Organize','Reverse the order of every page.'),
  tool('duplicate-pages','Duplicate pages','Organize','Append copies of the selected pages.',[pageField]),

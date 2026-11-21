@@ -24,10 +24,20 @@ export const flipkartFields = [
  ['manualInvoices','Manual invoice regions per page (JSON, optional)','textarea','']
 ];
 export const enabled=value=>value===true||value==='true';
+export const amazonFields = [
+ ...flipkartFields.filter(([id])=>['multiLast','separateReview','reviewIds','keepInvoice','pageNumbers','mergeFiles','repeatCustomers','picklists','picklistInterval'].includes(id))
+  .map(field=>field[0]==='mergeFiles'?[...field.slice(0,3),'false']:field[0]==='picklists'?[...field.slice(0,3),'true']:field[0]==='picklistInterval'?[field[0],'Orders per picklist',...field.slice(2)]:field),
+ ['listingName','Add listing name in label','checkbox','false'],
+ ['labelDate','Print Date time on label','checkbox','false'],
+ ['paperLayout','Print layout','select','thermal',[['thermal','4×6-inch thermal'],['crop','Original crop size'],['a4-4','A4 · 4 labels']]],
+];
+export const usesLabelWorkspace=id=>id==='flipkart-label-cropper'||id==='amazon-label-cropper';
+export const labelFields=market=>market==='Amazon'?amazonFields:flipkartFields;
+export const labelDefaults=market=>Object.fromEntries(labelFields(market).map(([key,,,value])=>[key,value]));
 export function flipkartDefaults(){return Object.fromEntries(flipkartFields.map(([key,,,value])=>[key,value]));}
-export function validateFlipkartOptions(input={}){
- const result={...flipkartDefaults(),...input};
- for(const [key,label,type,,min,max] of flipkartFields){
+export function validateFlipkartOptions(input={},market='Flipkart'){
+ const result={...flipkartDefaults(),...labelDefaults(market),...input};
+ for(const [key,label,type,,min,max] of labelFields(market)){
   if(type==='checkbox')result[key]=String(enabled(result[key]));
   if(type==='number'&&(!Number.isFinite(Number(result[key]))||Number(result[key])<min||Number(result[key])>max))throw new Error(`${label} must be between ${min} and ${max}.`);
   if(type==='select'&&!min.some(([value])=>value===result[key]))throw new Error(`Choose a valid ${label.toLowerCase()}.`);
@@ -36,9 +46,9 @@ export function validateFlipkartOptions(input={}){
  if(String(result.reviewIds).length>200000||String(result.largeKeywords).length>1000)throw new Error('The identifier list or parcel rules are too long.');
  return result;
 }
-export function restoreFlipkartSettings(storage){
- try{const saved=JSON.parse(storage.getItem('pdftech-flipkart-settings')||'{}');return validateFlipkartOptions(saved);}catch{return flipkartDefaults();}
+export function restoreFlipkartSettings(storage,market='Flipkart'){
+ try{const saved=JSON.parse(storage.getItem(`pdftech-${market.toLowerCase()}-settings`)||'{}');return validateFlipkartOptions(saved,market);}catch{return labelDefaults(market);}
 }
-export function saveFlipkartSettings(storage,options){
- try{const safe=validateFlipkartOptions(options),preferences=Object.fromEntries(flipkartFields.filter(([key])=>!['reviewIds','manualLabels','manualInvoices'].includes(key)).map(([key])=>[key,safe[key]]));storage.setItem('pdftech-flipkart-settings',JSON.stringify(preferences));}catch{/* Storage can be disabled. */}
+export function saveFlipkartSettings(storage,options,market='Flipkart'){
+ try{const safe=validateFlipkartOptions(options,market),preferences=Object.fromEntries(labelFields(market).filter(([key])=>!['reviewIds','manualLabels','manualInvoices'].includes(key)).map(([key])=>[key,safe[key]]));storage.setItem(`pdftech-${market.toLowerCase()}-settings`,JSON.stringify(preferences));}catch{/* Storage can be disabled. */}
 }

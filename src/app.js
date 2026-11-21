@@ -7,6 +7,7 @@ const thumbnail=async(...args)=>(await import('./pdf-engine.js')).thumbnail(...a
 const processTool=async(...args)=>(await import('./pdf-engine.js')).processTool(...args);
 import { signatureEditor } from './signature-editor.js';
 import { flipkartWorkspace } from './flipkart-ui.js';
+import { usesLabelWorkspace } from './flipkart-settings.js';
 import { storeSelectedFiles } from './upload-storage.js';
 const loadRendered=async(...args)=>(await import('./pdf-engine.js')).loadRendered(...args);
 let disposeFlipkart=null;
@@ -72,8 +73,9 @@ function settings(){
 }
 function workspace(){
  disposeFlipkart?.();disposeFlipkart=null;
- if(state.tool.id==='flipkart-label-cropper'){
-  disposeFlipkart=flipkartWorkspace(main,{state,inspectFile,processTool,loadRendered,rerender:()=>{if(state.tool?.id==='flipkart-label-cropper')workspace();}});
+ if(usesLabelWorkspace(state.tool.id)){
+  const id=state.tool.id;
+  disposeFlipkart=flipkartWorkspace(main,{state,inspectFile,processTool,loadRendered,rerender:()=>{if(state.tool?.id===id)workspace();}});
   main.insertAdjacentHTML('beforeend',toolContent(state.tool));
   return;
  }

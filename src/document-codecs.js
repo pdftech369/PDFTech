@@ -98,8 +98,8 @@ export async function convertPdf(t,items,o,progress,{parsePages,loadRendered,out
   const pages=preserveUnselected||['sanitize-pdf','remove-blank-pages'].includes(id)?all:chosen;
   let font;
   if(id==='ocr-pdf'){
-   const {default:Tesseract}=await import('tesseract.js');const {createWorker}=Tesseract;const root=new URL('./engines/ocr/',import.meta.url).href;
-   ocrWorker=await createWorker('eng',1,{workerPath:root+'worker.min.js',corePath:root,langPath:root,workerBlobURL:false,logger:m=>progress(0,`OCR: ${m.status}`)});font=await pdf.embedFont(StandardFonts.Helvetica);
+   const {createLocalOCR}=await import('./local-ocr.js');
+   ocrWorker=await createLocalOCR(m=>progress(0,`OCR: ${m.status}`));font=await pdf.embedFont(StandardFonts.Helvetica);
   }
   for(let i=0;i<pages.length;i++){
    const p=await doc.getPage(pages[i]+1);
