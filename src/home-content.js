@@ -1,5 +1,11 @@
 import { tools } from './tools.js';
 const icon=name=>'<i data-lucide="'+name+'"></i>';
+const sampleLabel=`<div class="home-label">
+ <div class="home-label-header"><strong>SHIP TO</strong><b>PREPAID</b></div>
+ <div>Demo Customer<br>123 Sample Road<br>Surat, Gujarat 395001</div>
+ <div><strong>Tracking</strong><div class="home-barcode"></div><span>DEMO 0000 10482</span></div>
+ <div class="home-label-order">Order #10482 · Qty 1</div>
+</div>`;
 export function homeMarkup(){return `<div class="home-page">
  <section class="hero"><div class="container home-hero">
   <div class="home-hero-copy">
@@ -11,10 +17,20 @@ export function homeMarkup(){return `<div class="home-page">
   </div>
   <div class="home-preview">
    <div class="home-preview-bar">Shipping label crop preview</div>
-   <div class="home-preview-stage" aria-hidden="true"><div class="home-paper">
-    <div class="home-label"><strong>SHIPPING LABEL</strong><small>ORDER NO. 10482</small><div class="home-barcode"></div><small>4 × 6 in · Thermal label</small></div>
-    <div class="home-invoice">Invoice area</div>
-   </div></div>
+   <div class="home-preview-stage home-label-comparison">
+    <figure>
+     <figcaption><strong>Before</strong> · A4 with invoice</figcaption>
+     <div class="home-sheet" aria-hidden="true">
+      ${sampleLabel}
+      <div class="home-invoice"><strong>Tax invoice</strong><span>Invoice DEMO-10482</span><span>Sample item · Qty 1</span></div>
+     </div>
+    </figure>
+    <figure>
+     <figcaption><strong>After</strong> · 4×6 thermal label</figcaption>
+     <div class="home-thermal-label" aria-hidden="true">${sampleLabel}</div>
+    </figure>
+    <p class="home-label-sample">Illustrative sample</p>
+   </div>
    <div class="home-preview-footer"><a class="button primary small" href="#shipping-labels">Choose a marketplace</a></div>
   </div>
  </div></section>
@@ -22,7 +38,14 @@ export function homeMarkup(){return `<div class="home-page">
   <div class="center-heading"><div class="eyebrow">For marketplace sellers</div><h2>Crop shipping labels for 4×6 thermal printing</h2><p>Crop Amazon or Meesho labels to 4×6 inches. For Flipkart seller PDFs, you can also print labels on A4, keep matched tax invoices, sort by courier, and create SKU picklists.</p></div>
   <div class="seo-related">${tools.filter(t=>t.category==='Shipping labels').map(t=>`<a href="/${t.id}"><strong>${t.name}</strong><span>${t.desc}</span></a>`).join('')}</div>
   <div class="home-actions"><a class="button secondary small" href="/blog#shipping-guides">Shipping label guides</a></div>
- </div></section>
+ </div>
+ <dl class="home-stats" aria-label="PDFTech shipping and security stats">
+  <div><dt>Shipping labels cropped</dt><dd>80,00,000+</dd></div>
+  <div><dt>Settlements reconciled</dt><dd>₹40+ crore</dd></div>
+  <div><dt>Packing workflows</dt><dd>10× faster</dd></div>
+  <div><dt>A++ grade security</dt><dd>100% client-side</dd></div>
+ </dl>
+ </section>
  <section class="container tool-section" aria-labelledby="popular-pdf-tasks">
   <div class="section-heading"><div><h2 id="popular-pdf-tasks">Popular PDF tasks</h2></div></div>
   <div class="seo-related">
@@ -46,13 +69,6 @@ export function homeMarkup(){return `<div class="home-page">
  <section class="faq-section"><h2>A few things you might be wondering</h2><details><summary>Is PDFTech free to use?</summary><p>Yes. All ${tools.length} tools are free, with no account or subscription required. You can process files up to 50 MB each, with a maximum of 100 MB per task. PDFs can contain up to 500 pages; image conversion and compression support up to 100 pages per task.</p></details><details><summary>Where do my files go?</summary><p>Files are processed in your browser. Server upload storage is disabled for this deployment. Your current workspace is cleared when you leave the tool or refresh the page.</p></details><details><summary>Can I use PDFTech on my phone?</summary><p>Yes. Open PDFTech in a modern browser on your phone, tablet, or computer. Larger documents can take longer on devices with less memory.</p></details><details><summary>Which files and PDF features are supported?</summary><p>Use standard, unprotected PDFs or JPG and PNG images. Text editing adds new text without changing existing content. Drawn signatures are visual signatures. PDF to Text extracts selectable text; OCR is available as a separate tool for English scans. Compression converts pages to images, so searchable text, links, forms, and original digital signatures may be lost. Office conversion uses a local browser engine and requires an HTTPS host with cross-origin isolation headers. It needs more memory than basic tools.</p></details></section>
  <section class="container home-bottom"><div class="home-seller center-heading"><h2>Ready to crop your shipping labels?</h2>
   <div class="home-actions"><a class="button primary" href="#shipping-labels">Choose a marketplace</a><a class="button secondary" href="#all-tools">Browse all tools</a></div>
- </div>
- <dl class="home-stats" aria-label="PDFTech shipping and security stats">
-  <div><dt>Shipping labels cropped</dt><dd>80,00,000+</dd></div>
-  <div><dt>Settlements reconciled</dt><dd>₹40+ crore</dd></div>
-  <div><dt>Packing workflows</dt><dd>10× faster</dd></div>
-  <div><dt>A++ grade security</dt><dd>100% client-side</dd></div>
- </dl>
- </section>
+ </div></section>
  </div>`;}
 export function homeHtml(){return homeMarkup().replace('<div class="tool-grid" id="tool-grid"></div>','<div class="tool-grid" id="tool-grid">'+tools.map(t=>'<a class="tool-card" href="/'+t.id+'" style="--color:'+t.color+';--tint:'+t.tint+'"><div class="tool-icon">'+icon(t.icon)+'</div><div><h3>'+t.name+'</h3><p>'+t.desc+'</p></div></a>').join('')+'</div>');}
