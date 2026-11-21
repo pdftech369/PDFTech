@@ -1,4 +1,4 @@
-import { toolContent, toolInfo, toolSchema, siteSchema, jsonLd, homeTitle, homeDescription } from './tool-content.js';
+import { toolContent, toolInfo, toolSchema, siteSchema, jsonLd, homeTitle, homeDescription, socialPreview } from './tool-content.js';
 import { homeMarkup } from './home-content.js';
 import { createIcons, icons } from './icons.js';
 import { tools, size, parsePages, acceptedInput } from './tools.js';
@@ -150,6 +150,7 @@ async function run(){
 function updateSeo(tool){
  const title=tool?toolInfo(tool).title:homeTitle;
  const description=tool?toolInfo(tool).description:homeDescription;
+ const {image,alt}=socialPreview(tool);
  document.title=title;
  let schema=document.getElementById('page-schema');
  if(!schema){schema=document.createElement('script');schema.id='page-schema';schema.type='application/ld+json';document.head.append(schema);}
@@ -157,7 +158,7 @@ function updateSeo(tool){
  const url='https://pdftech.in/'+(tool?tool.id:'');
  document.querySelector('link[rel="canonical"]').href=url;
  document.querySelector('meta[property="og:url"]').content=url;
- for(const [attribute,key,content] of [['name','description',description],['property','og:title',title],['property','og:description',description],['name','twitter:title',title],['name','twitter:description',description]]){
+ for(const [attribute,key,content] of [['name','description',description],['property','og:title',title],['property','og:description',description],['name','twitter:title',title],['name','twitter:description',description],['property','og:image',image],['property','og:image:alt',alt],['name','twitter:image',image],['name','twitter:image:alt',alt]]){
   document.head.querySelector(`meta[${attribute}="${key}"]`)?.setAttribute('content',content);
  }
  window.dispatchEvent(new window.Event('pdftech:pageview'));

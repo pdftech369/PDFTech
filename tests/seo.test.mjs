@@ -33,6 +33,14 @@ test('all canonical pages have valid metadata, content, structured data and inte
   assert.equal(doc.querySelector('meta[property="og:url"]').content,url);
   assert.equal(doc.querySelector('meta[property="og:title"]').content,title);
   assert.equal(doc.querySelector('meta[name="twitter:title"]').content,title);
+  const preview=doc.querySelector('meta[property="og:image"]').content;
+  const previewPath=new URL(preview);
+  assert.equal(previewPath.origin,base);
+  assert.equal(previewPath.pathname,'/social/'+(tools.find(t=>path==='/'+t.id)?.id||'pdftech')+'.jpg');
+  assert.ok(existsSync('dist'+previewPath.pathname));
+  assert.equal(doc.querySelector('meta[name="twitter:image"]').content,preview);
+  assert.equal(doc.querySelector('meta[name="twitter:card"]').content,'summary_large_image');
+  assert.ok(doc.querySelector('meta[property="og:image:alt"]').content);
   assert.ok(!/noindex/i.test(doc.querySelector('meta[name="robots"]')?.content||''),url);
   assert.equal(doc.querySelector('script[src*="googletagmanager"]'),null,'No analytics before consent');
   assert.ok(doc.querySelector('a[href="/contact"]'),url);

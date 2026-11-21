@@ -6,6 +6,7 @@ import { buildBlog } from './blog.mjs';
 import { posts } from '../src/blog-posts.mjs';
 import { configureTemplate, renderPage } from './page.mjs';
 import { infoPages } from './info-pages.mjs';
+import { buildSocialImages } from './social-images.mjs';
 import configDefaults from '../site.config.json' with { type:'json' };
 
 const config={
@@ -16,13 +17,14 @@ const config={
 if(config.gaId&&!/^G-[A-Z0-9]+$/.test(config.gaId))throw new Error('Invalid GA_MEASUREMENT_ID');
 if(config.contactEmail&&!/^[^\s@<>"'&]+@[^\s@<>"'&]+\.[^\s@<>"'&]+$/.test(config.contactEmail))throw new Error('Invalid contact email');
 const template=configureTemplate(readFileSync('src/index.html','utf8'),config);
+await buildSocialImages(tools);
 cpSync('assets/flipkart-example','dist/examples/flipkart',{recursive:true});
 const writePage=(path,html)=>{mkdirSync('dist/'+path,{recursive:true});writeFileSync('dist/'+(path?path+'/':'')+'index.html',html);};
 writePage('',renderPage(template,{title:homeTitle,description:homeDescription,content:homeHtml(),interactive:true}));
 for(const tool of tools){
  const info=toolInfo(tool);
  const content='<section class="workspace"><nav class="breadcrumbs" aria-label="Breadcrumb"><a href="/">PDFTech</a> / <span aria-current="page">'+esc(tool.name)+'</span></nav><div class="tool-title"><h1>'+esc(tool.name)+'</h1><p>'+esc(info.intro)+'</p></div><div class="dropzone"><div class="dropzone-inner"><button class="button primary" disabled>Loading tool…</button><p>Choose local files when the tool is ready.</p><noscript><p>JavaScript is required to process files in your browser. You can read the guide below without JavaScript.</p></noscript></div></div></section>'+toolContent(tool);
- writePage(tool.id,renderPage(template,{path:tool.id,title:info.title,description:info.description,content,schema:toolSchema(tool),interactive:true}));
+ writePage(tool.id,renderPage(template,{path:tool.id,title:info.title,description:info.description,content,schema:toolSchema(tool),interactive:true,socialTool:tool}));
 }
 const blogPaths=buildBlog(template,tools);
 const pages=infoPages(config);

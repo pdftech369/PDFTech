@@ -14,6 +14,14 @@ await import('../src/app.js');
 
 test('prerendered homepage initializes category and search controls on direct visits',()=>{
  const cards=()=>[...document.querySelectorAll('#tool-grid .tool-card')].map(card=>card.getAttribute('href'));
+ const menuButton=document.getElementById('mobile-menu');
+ const menu=document.getElementById('tools-menu');
+ assert.equal(menu.hidden,true);
+ menuButton.click();
+ assert.equal(menu.hidden,false);
+ assert.equal(menuButton.getAttribute('aria-expanded'),'true');
+ document.dispatchEvent(new window.KeyboardEvent('keydown',{key:'Escape'}));
+ assert.equal(menu.hidden,true);
  assert.equal(cards().length,tools.length);
  for(const button of document.querySelectorAll('.filter')){
   button.click();
