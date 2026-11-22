@@ -1,6 +1,7 @@
 import { toolContent, toolInfo, toolSchema, siteSchema, jsonLd, homeTitle, homeDescription, socialPreview } from './tool-content.js';
 import { homeMarkup } from './home-content.js';
 import { createIcons, icons } from './icons.js';
+import { toolIcon } from './tool-icons.js';
 import { tools, size, parsePages, acceptedInput } from './tools.js';
 const inspectFile=async(...args)=>(await import('./pdf-engine.js')).inspectFile(...args);
 const thumbnail=async(...args)=>(await import('./pdf-engine.js')).thumbnail(...args);
@@ -20,17 +21,24 @@ const icon=name=>`<i data-lucide="${name}"></i>`;
 const style=t=>`--color:${t.color};--tint:${t.tint}`;
 function refreshIcons(){createIcons({icons,attrs:{'aria-hidden':'true','stroke-width':1.8}});}
 function toast(text){const el=document.getElementById('toast');el.textContent=text;el.hidden=false;clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.hidden=true,3500);}
-for(const kind of ['tools','shipping'])document.getElementById(kind+'-menu').innerHTML=tools.filter(t=>(t.category==='Shipping labels')===(kind==='shipping')).map(t=>`<a href="/${t.id}" style="color:${t.color}">${icon(t.icon)}<span style="color:var(--ink)">${t.name}</span></a>`).join('');
+const mobileNavigation=document.querySelector('.mobile-site-nav');
+for(const link of document.querySelectorAll('.desktop-nav > a'))mobileNavigation.append(link.cloneNode(true));
+for(const kind of ['tools','shipping']){
+ const menu=document.getElementById(kind+'-menu');
+ const links=tools.filter(t=>(t.category==='Shipping labels')===(kind==='shipping')).map(t=>`<a href="/${t.id}" style="color:${t.color}">${toolIcon(t)}<span style="color:var(--ink)">${t.name}</span></a>`).join('');
+ menu.insertAdjacentHTML('beforeend',links);
+ if(kind==='shipping')mobileNavigation.insertAdjacentHTML('afterend',`<section class="mobile-marketplace" aria-labelledby="mobile-marketplace-heading"><strong id="mobile-marketplace-heading" class="mobile-tools-heading">Marketplace shipping labels</strong>${links}</section>`);
+}
 function closeMenu(){
  for(const kind of ['tools','shipping']){document.getElementById(kind+'-menu').hidden=true;document.getElementById(kind+'-menu').classList.remove('mobile-open');document.getElementById(kind+'-menu-button').setAttribute('aria-expanded','false');}
  for(const id of ['mobile-menu','mobile-shipping'])document.getElementById(id).setAttribute('aria-expanded','false');
- document.getElementById('mobile-menu').setAttribute('aria-label','Open tool menu');
+ document.getElementById('mobile-menu').setAttribute('aria-label','Open main menu');
 }
 for(const [id,kind] of [['tools-menu-button','tools'],['mobile-menu','tools'],['shipping-menu-button','shipping'],['mobile-shipping','shipping']])document.getElementById(id).onclick=()=>{
  const menu=document.getElementById(kind+'-menu'),open=menu.hidden;closeMenu();menu.hidden=!open;menu.classList.toggle('mobile-open',open);
  document.getElementById(kind+'-menu-button').setAttribute('aria-expanded',String(open));
  document.getElementById(kind==='tools'?'mobile-menu':'mobile-shipping').setAttribute('aria-expanded',String(open));
- if(kind==='tools')document.getElementById('mobile-menu').setAttribute('aria-label',open?'Close tool menu':'Open tool menu');
+ if(kind==='tools')document.getElementById('mobile-menu').setAttribute('aria-label',open?'Close main menu':'Open main menu');
 };
 for(const kind of ['tools','shipping'])document.getElementById(kind+'-menu').addEventListener('click',event=>{if(event.target.closest('a'))closeMenu();});
 document.addEventListener('click',e=>{if(!e.target.closest('.nav-menu,.tools-menu,#mobile-menu,#mobile-shipping'))closeMenu();});
@@ -40,7 +48,7 @@ function homepage(){
  homepageInitialized=true;
  main.innerHTML=homeMarkup();
  let category='All tools';const search=document.getElementById('tool-search');
- const update=()=>{const q=search.value.trim().toLowerCase();const found=tools.filter(t=>(category==='All tools'||t.category===category)&&`${t.name} ${t.desc}`.toLowerCase().includes(q));document.getElementById('tool-grid').innerHTML=found.length?found.map(t=>`<a class="tool-card" href="/${t.id}" style="${style(t)}"><div class="tool-icon">${icon(t.icon)}</div><div><h3>${t.name}${t.popular?'<span class="popular">Popular</span>':''}</h3><p>${t.desc}</p></div></a>`).join(''):`<div class="empty-search"><strong>No tools found</strong><p>Try “merge,” “convert,” or choose another category.</p><button class="button secondary" id="reset-search">Show all tools</button></div>`;refreshIcons();document.getElementById('reset-search')?.addEventListener('click',()=>{search.value='';category='All tools';setCategory();update();});};
+ const update=()=>{const q=search.value.trim().toLowerCase();const found=tools.filter(t=>(category==='All tools'||t.category===category)&&`${t.name} ${t.desc}`.toLowerCase().includes(q));document.getElementById('tool-grid').innerHTML=found.length?found.map(t=>`<a class="tool-card" href="/${t.id}" style="${style(t)}"><div class="tool-icon">${toolIcon(t)}</div><div><h3>${t.name}${t.popular?'<span class="popular">Popular</span>':''}</h3><p>${t.desc}</p></div></a>`).join(''):`<div class="empty-search"><strong>No tools found</strong><p>Try “merge,” “convert,” or choose another category.</p><button class="button secondary" id="reset-search">Show all tools</button></div>`;refreshIcons();document.getElementById('reset-search')?.addEventListener('click',()=>{search.value='';category='All tools';setCategory();update();});};
  const setCategory=()=>document.querySelectorAll('.filter').forEach(b=>{b.classList.toggle('active',b.dataset.category===category);b.setAttribute('aria-pressed',String(b.dataset.category===category));});
  document.querySelectorAll('.filter').forEach(b=>b.onclick=()=>{category=b.dataset.category;setCategory();update();});search.oninput=update;update();
 }
@@ -82,7 +90,7 @@ function workspace(){
  }
  disposeSignatureEditor?.();disposeSignatureEditor=null;
  const t=state.tool;const busy=state.phase==='processing'||state.phase==='loading';
- main.innerHTML=`<section class="workspace" style="${style(t)}"><nav class="breadcrumbs" aria-label="Breadcrumb"><a href="/">PDFTech</a>${icon('chevron-right')}<span aria-current="page">${t.name}</span></nav><div class="tool-title"><div class="tool-icon">${icon(t.icon)}</div><h1>${t.name}</h1><p>${t.intro}</p></div><div class="workflow-steps"><span class="${state.phase==='choose'||state.phase==='loading'?'active':''}"><b>1</b> Choose files</span><span class="${state.phase==='configure'||state.phase==='processing'?'active':''}"><b>2</b> ${t.id==='merge-pdf'?'Arrange & merge':'Make it yours'}</span><span class="${state.phase==='done'?'active':''}"><b>3</b> Download</span></div><div id="error-container">${state.error?`<div class="error" role="alert">${esc(state.error)}</div>`:''}</div><div id="tool-content"></div><input type="file" id="file-input" ${t.id==='scan-to-pdf'?'capture="environment"':''} ${t.multiple?'multiple':''} accept="${acceptedInput[t.input]||(t.image?'image/jpeg,image/png,.jpg,.jpeg,.png':'application/pdf,.pdf')}" hidden><p class="local-note">${icon('lock-keyhole')} Your files are processed in your browser. Server storage is disabled.</p><div class="tool-help"><div><h2>Choose your files</h2><p>${t.input&&t.input!=='pdf'?'Supported files shown in the file picker':t.image?'JPG and PNG images':'Unprotected PDF files'}, up to 50 MB each. Maximum 100 MB per task.</p></div><div><h2>You’re in control</h2><p>Preview your pages and adjust the settings before saving your result.</p></div><div><h2>Ready when you are</h2><p>Download directly to your device. No account or subscription required.</p></div></div></section>`;
+ main.innerHTML=`<section class="workspace" style="${style(t)}"><nav class="breadcrumbs" aria-label="Breadcrumb"><a href="/">PDFTech</a>${icon('chevron-right')}<span aria-current="page">${t.name}</span></nav><div class="tool-title"><div class="tool-icon">${toolIcon(t)}</div><h1>${t.name}</h1><p>${t.intro}</p></div><div class="workflow-steps"><span class="${state.phase==='choose'||state.phase==='loading'?'active':''}"><b>1</b> Choose files</span><span class="${state.phase==='configure'||state.phase==='processing'?'active':''}"><b>2</b> ${t.id==='merge-pdf'?'Arrange & merge':'Make it yours'}</span><span class="${state.phase==='done'?'active':''}"><b>3</b> Download</span></div><div id="error-container">${state.error?`<div class="error" role="alert">${esc(state.error)}</div>`:''}</div><div id="tool-content"></div><input type="file" id="file-input" ${t.id==='scan-to-pdf'?'capture="environment"':''} ${t.multiple?'multiple':''} accept="${acceptedInput[t.input]||(t.image?'image/jpeg,image/png,.jpg,.jpeg,.png':'application/pdf,.pdf')}" hidden><p class="local-note">${icon('lock-keyhole')} Your files are processed in your browser. Server storage is disabled.</p><div class="tool-help"><div><h2>Choose your files</h2><p>${t.input&&t.input!=='pdf'?'Supported files shown in the file picker':t.image?'JPG and PNG images':'Unprotected PDF files'}, up to 50 MB each. Maximum 100 MB per task.</p></div><div><h2>You’re in control</h2><p>Preview your pages and adjust the settings before saving your result.</p></div><div><h2>Ready when you are</h2><p>Download directly to your device. No account or subscription required.</p></div></div></section>`;
  main.insertAdjacentHTML('beforeend',toolContent(t));
  const content=document.getElementById('tool-content');
  if(state.phase==='choose'){

@@ -1,3 +1,4 @@
+import { toolIcon } from './tool-icons.js';
 import { tools } from './tools.js';
 const icon=name=>'<i data-lucide="'+name+'"></i>';
 const sampleLabel=`<div class="home-label">
@@ -71,4 +72,4 @@ export function homeMarkup(){return `<div class="home-page">
   <div class="home-actions"><a class="button primary" href="#shipping-labels">Choose a marketplace</a><a class="button secondary" href="#all-tools">Browse all tools</a></div>
  </div></section>
  </div>`;}
-export function homeHtml(){return homeMarkup().replace('<div class="tool-grid" id="tool-grid"></div>','<div class="tool-grid" id="tool-grid">'+tools.map(t=>'<a class="tool-card" href="/'+t.id+'" style="--color:'+t.color+';--tint:'+t.tint+'"><div class="tool-icon">'+icon(t.icon)+'</div><div><h3>'+t.name+'</h3><p>'+t.desc+'</p></div></a>').join('')+'</div>');}
+export function homeHtml(){return homeMarkup().replace('<div class="tool-grid" id="tool-grid"></div>','<div class="tool-grid" id="tool-grid">'+tools.map(t=>'<a class="tool-card" href="/'+t.id+'" style="--color:'+t.color+';--tint:'+t.tint+'"><div class="tool-icon">'+toolIcon(t)+'</div><div><h3>'+t.name+'</h3><p>'+t.desc+'</p></div></a>').join('')+'</div>');}

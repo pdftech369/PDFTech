@@ -15,7 +15,7 @@ const urls=[...new JSDOM(xml,{contentType:'text/xml'}).window.document.querySele
 const fileFor=path=>'dist'+(path==='/'?'':path)+'/index.html';
 
 test('all canonical pages have valid metadata, content, structured data and internal links',()=>{
- const expected=['/',...tools.map(t=>'/'+t.id),'/blog',...posts.map(p=>'/blog/'+p.slug),'/about','/contact','/privacy-policy','/terms','/faq'].map(path=>base+path);
+ const expected=['/',...tools.map(t=>'/'+t.id),'/blog',...posts.map(p=>'/blog/'+p.slug),'/about','/contact','/privacy-policy','/terms','/faq','/coming-soon'].map(path=>base+path);
  assert.deepEqual(urls,expected);
  assert.equal(new Set(urls).size,urls.length);
  assert.equal(read('sitemap.xml'),xml);assert.equal(read('src/sitemap.xml'),xml);
@@ -94,7 +94,7 @@ test('direct refresh, canonical aliases, content types and real 404 status',asyn
   child.stdout.once('data',data=>{clearTimeout(timer);resolve(String(data).match(/http:\/\/127\.0\.0\.1:\d+/)[0]);});
  });
  for(const url of urls){const path=new URL(url).pathname;const response=await fetch(address+path,{redirect:'manual'});assert.equal(response.status,200,path);assert.match(response.headers.get('content-type'),/text\/html/);}
- for(const [alias,canonical] of [['/index.html','/'],['/dist/','/'],['/dist/index.html','/'],['/merge-pdf/','/merge-pdf'],['/merge-pdf/index.html','/merge-pdf'],['/blog/','/blog'],['/blog/how-to-compress-pdf/','/blog/how-to-compress-pdf']]){
+ for(const [alias,canonical] of [['/index.html','/'],['/dist/','/'],['/dist/index.html','/'],['/merge-pdf/','/merge-pdf'],['/merge-pdf/index.html','/merge-pdf'],['/coming-soon/','/coming-soon'],['/blog/','/blog'],['/blog/how-to-compress-pdf/','/blog/how-to-compress-pdf']]){
   const response=await fetch(address+alias,{redirect:'manual'});assert.equal(response.status,301,alias);assert.equal(response.headers.get('location'),canonical);
  }
  for(const path of ['/missing-tool','/blog/missing-post']){const response=await fetch(address+path);assert.equal(response.status,404);assert.ok((await response.text()).includes('Page not found'));}
@@ -109,7 +109,7 @@ test('optional analytics needs consent and strips query strings and fragments',(
  assert.equal(window.document.querySelector('script[src*="googletagmanager"]'),null);
  assert.equal(window.document.querySelector('script[src*="scripts.clarity.ms"]'),null);
  window.document.querySelector('[data-choice="denied"]').click();
- assert.equal(window.localStorage.getItem('pdftech-analytics-consent-v2'),'denied');
+ assert.equal(window.localStorage.getItem('pdftech-analytics-consent-v3'),'denied');
  window.document.getElementById('privacy-choices').click();window.document.querySelector('[data-choice="granted"]').click();
  assert.ok(window.document.querySelector('script[src*="googletagmanager"]'));
  assert.equal(window.document.querySelector('script[src*="scripts.clarity.ms"]').crossOrigin,'anonymous');

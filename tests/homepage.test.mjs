@@ -20,6 +20,17 @@ test('prerendered homepage initializes category and search controls on direct vi
  menuButton.click();
  assert.equal(menu.hidden,false);
  assert.equal(menuButton.getAttribute('aria-expanded'),'true');
+ assert.deepEqual([...menu.querySelectorAll('.mobile-site-nav a')].map(link=>link.getAttribute('href')),
+  ['/','/blog','/coming-soon','/#how-it-works','/#privacy']);
+ assert.ok(menu.querySelector('a[href="/merge-pdf"]'));
+ assert.deepEqual([...menu.querySelectorAll('.mobile-marketplace a')].map(link=>link.getAttribute('href')),
+  tools.filter(tool=>tool.category==='Shipping labels').map(tool=>'/'+tool.id));
+ for(const [market,extension] of [['amazon','ico'],['flipkart','png'],['meesho','ico']]){
+  const href=`/${market}-label-cropper`,src=`/marketplace/${market}.${extension}`;
+  for(const selector of ['.mobile-marketplace','#shipping-menu','#tool-grid']){
+   assert.equal(document.querySelector(`${selector} a[href="${href}"] img`)?.getAttribute('src'),src);
+  }
+ }
  document.dispatchEvent(new window.KeyboardEvent('keydown',{key:'Escape'}));
  assert.equal(menu.hidden,true);
  assert.equal(cards().length,tools.length);
