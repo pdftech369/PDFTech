@@ -4,6 +4,7 @@ import { PDFDocument, degrees } from 'pdf-lib';
 import { shippingBounds, cropShippingLabels } from '../src/shipping-labels.js';
 import { analyzeAmazon } from '../src/amazon-processing.js';
 import { packageLabelOutputs } from '../src/flipkart-processing.js';
+import { validateFlipkartOptions } from '../src/flipkart-settings.js';
 import { tools, parsePages } from '../src/tools.js';
 const text=(str,y=400)=>({str,transform:[1,0,0,12,20,y],height:12});
 async function fixture(count=1){const pdf=await PDFDocument.create();for(let i=0;i<count;i++)pdf.addPage([595.28,841.89]).drawText('Label '+(i+1));return pdf;}
@@ -62,7 +63,31 @@ test('Amazon matches image-only labels by OCR order ID and extracts staggered in
   {sku:'OTHER-SKU',product:'Another listing',quantity:1},
  ]);
  assert.equal(analysis.records[0].invoiceRefs.length,1);
+ analysis.records[0].box.skuGap={left:10,width:268,top:130,bottom:90};
  const result=await packageLabelOutputs(analysis,()=>{},'Amazon');
  assert.equal(result.summary.pages,3);
  assert.equal(result.summary.picklists,1);
+ const {getDocument}=await import('pdfjs-dist/legacy/build/pdf.mjs');
+ const doc=await getDocument({data:result.previews[0].data.slice(),useSystemFonts:true}).promise;
+ try{
+  const page=await doc.getPage(1);
+  const rows=(await page.getTextContent()).items.filter(i=>i.str.includes('(Qty:'));
+  assert.deepEqual(rows.map(i=>i.str),['( SAMPLE-SKU ) (Qty: 2)','( OTHER-SKU ) (Qty: 1)']);
+  assert.ok(rows.every(i=>i.transform[5]>90&&i.transform[5]<135));
+ }finally{await doc.destroy();}
+ for(const [labelFormat,pages] of [['label',1],['a4',1],['single',1],['separate',2]]){
+  const options=validateFlipkartOptions({labelFormat,picklists:false},'Amazon');
+  const output=await packageLabelOutputs({...analysis,options},()=>{},'Amazon');
+  const pdf=await PDFDocument.load(output.previews[0].data);
+  assert.equal(pdf.getPageCount(),pages);
+  if(labelFormat==='single'||labelFormat==='a4')assert.equal(pdf.getPage(0).getWidth(),595.28);
+  if(labelFormat==='single'){
+   const combined=await getDocument({data:output.previews[0].data.slice(),useSystemFonts:true}).promise;
+   try{
+    const text=(await (await combined.getPage(1)).getTextContent()).items.map(i=>i.str).join(' ');
+    assert.match(text,/Qty: 2/);
+    assert.match(text,/Label 2/);
+   }finally{await combined.destroy();}
+  }
+ }
 });

@@ -1,11 +1,11 @@
 // Optional analytics is loaded only after a visitor grants consent.
 const id=document.querySelector('meta[name="pdftech-analytics-id"]')?.content;
-const key='pdftech-analytics-consent-v2';
+const key='pdftech-analytics-consent-v3';
 const choices=document.getElementById('privacy-choices');
 let choice=null,loaded=false,clarityLoaded=false,panel,lastLocation='';
 try{
  choice=localStorage.getItem(key);
- if(!choice&&localStorage.getItem('pdftech-analytics-consent')==='denied')choice='denied';
+ if(!choice&&(localStorage.getItem('pdftech-analytics-consent-v2')??localStorage.getItem('pdftech-analytics-consent'))==='denied')choice='denied';
 }catch{}
 function setChoice(value){
  choice=value;try{localStorage.setItem(key,value);}catch{}
@@ -63,9 +63,13 @@ function pageView(){
 }
 function showChoices(){
  if(panel)return;panel=document.createElement('section');panel.className='consent-panel';panel.setAttribute('role','region');panel.setAttribute('aria-label','Optional analytics');
- panel.innerHTML='<p>May PDFTech use Microsoft Clarity'+(id?' and Google Analytics':'')+' to understand page visits and interactions? You can decline and use every tool. <a href="/privacy-policy">Privacy policy</a></p><div class="consent-actions"><button type="button" data-choice="denied">Decline analytics</button><button type="button" data-choice="granted">Allow analytics</button></div>';
+ panel.innerHTML='<p>May PDFTech record your IP address, approximate region, tool used, and time of use, and use Microsoft Clarity'+(id?' and Google Analytics':'')+' to understand site usage? You can decline and use every tool. <a href="/privacy-policy">Privacy policy</a></p><div class="consent-actions"><button type="button" data-choice="denied">Decline analytics</button><button type="button" data-choice="granted">Allow analytics</button></div>';
  panel.querySelectorAll('[data-choice]').forEach(button=>button.onclick=()=>setChoice(button.dataset.choice));document.body.append(panel);
 }
 if(choices){choices.hidden=false;choices.onclick=showChoices;}
 if(choice==='granted')enable();else if(choice!=='denied')showChoices();
 if(id)window.addEventListener('pdftech:pageview',pageView);
+window.addEventListener('pdftech:tool-complete',({detail:tool})=>{
+ if(choice!=='granted')return;
+ void fetch('/api/tool-usage/'+encodeURIComponent(tool),{method:'POST',keepalive:true}).catch(()=>{});
+});

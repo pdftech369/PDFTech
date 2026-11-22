@@ -91,7 +91,7 @@ export async function analyzeAmazon(items,input,progress,{parsePages,loadRendere
       }
       if(!custom&&!shipping)throw new Error('Amazon shipping markers were not found. Select label pages and use a custom rectangle for this layout.');
       if(!custom&&invoiceHeading.test(text))throw new Error('Label and invoice share this page. Select the label with a custom rectangle.');
-      const box=custom?shippingBounds('amazon',page,[],options):await amazonContentBounds(view,page);
+      const box=custom?shippingBounds('amazon',page,[],options):await amazonContentBounds(view,page,/\bATSPL\b/i.test(text));
       if(box.width<10||box.height<10)throw new Error('The label area is too small.');
       const recipient=text.match(/(?:^|\n)\s*Ship\s*To\s*[:;]?\s*([\s\S]+?)(?=\b(?:Order\s*Id|Ship\s*Date|NDL)\b)/i)?.[1]?.trim();
       const courier=text.match(/Amazon Shipping|\bATSPL\b|Delhivery|Blue\s*Dart|DTDC|India Post|Ecom Express/i)?.[0];

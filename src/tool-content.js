@@ -13,7 +13,7 @@ export const jsonLd=graph=>JSON.stringify({'@context':'https://schema.org','@gra
 const notes={
  'amazon-label-cropper':'Automatic cropping trims supported Amazon labels and uses local OCR for image-only pages. Matched invoices supply SKU and quantity and can be kept in the output. For a combined page or an unrecognized scan, use a custom rectangle to select the label. Preview the barcode before printing.',
  'flipkart-label-cropper':'Automatic detection supports the verified Flipkart STD layout and compact pre-cropped labels. Other layouts and scans need a manual crop. Invoice matching uses unique order IDs within each source PDF and stops on ambiguity. Review unknown metadata and scan a test barcode before batch printing.',
- 'meesho-label-cropper':'Automatic cropping uses selectable text to find the invoice boundary in supported Meesho PDFs and keep the label above it. For scans or unrecognized layouts, select Custom rectangle and enter the crop as percentages from the top left. Preview the barcode before printing.',
+ 'meesho-label-cropper':'The cropper preserves the shipping artwork and product table. It detects invoices using page landmarks and can use local OCR for scans. If detection fails, enter a custom rectangle as percentages from the top left. Preview the result before printing.',
  'compress-pdf':'Balanced, Smallest file and Clearer pages rebuild pages as images. Selectable text, links, forms, annotations and digital signatures may be lost. Savings are not guaranteed; keep the original or try Lossless compression first.',
  'merge-pdf':'Arrange selected files before merging, then check the boundary between each source document. Use Organize PDF afterward if individual pages need moving. Existing certificate signatures may no longer validate after modification.',
  'jpg-to-pdf':'Choose JPG or PNG images, then set page size, orientation and margins. Images become PDF pages; conversion alone does not recognize text. Use OCR separately if you need searchable English text.',
@@ -168,7 +168,7 @@ export function relatedTools(tool){
 const labelFaqs={
  'amazon-label-cropper':{question:'Can I print Amazon shipping labels on a 4×6 thermal printer?',answer:'Choose 4×6 inches as the output size. In the print dialog, select 4×6-inch paper and print at actual size (100%). Check that the full barcode is visible and scan a test label before printing a batch.'},
  'flipkart-label-cropper':{question:'Can I keep Flipkart invoices and create a packing picklist?',answer:'Yes. Turn on Keep Invoice to include uniquely matched invoices with their labels. Generate a packing picklist from supported PDFs and sort shipments by courier, seller or packaging. Choose cropped size, 4×6-inch pages or four labels per A4 sheet.'},
- 'meesho-label-cropper':{question:'How do I crop a Meesho shipping label without the invoice?',answer:'Choose the automatic preset for a supported PDF with selectable text. If the invoice boundary cannot be detected, use Custom rectangle to select just the shipping label. Download at the cropped size or choose 4×6 inches for thermal printing.'}
+ 'meesho-label-cropper':{question:'How do I crop a Meesho shipping label without the invoice?',answer:'Choose Remove invoice and generate your labels. The crop includes the product table. If detection fails, use a custom rectangle to select the shipping area and product details. Choose 4×6 thermal or four labels per A4 sheet.'}
 };
 const toolGuides={
  'amazon-label-cropper':['print-amazon-shipping-labels-4x6','How to crop and print Amazon shipping labels on 4×6 paper'],
@@ -184,7 +184,7 @@ const toolGuides={
 const searchMetadata={
  'amazon-label-cropper':{title:'Amazon Label Cropper for 4×6 Thermal & A4 | PDFTech',description:'Crop Amazon shipping label PDFs for 4×6 thermal or A4 printing. Keep matched invoices, separate review orders and create SKU picklists in your browser.'},
  'flipkart-label-cropper':{title:'Flipkart Label Cropper for 4×6 Thermal & A4 | PDFTech',description:'Crop Flipkart shipping label PDFs for 4×6 thermal or A4 printing. Keep matched invoices, sort labels by courier, and generate SKU picklists in your browser.'},
- 'meesho-label-cropper':{title:'Meesho Label Cropper Without Invoice | PDFTech',description:'Crop a Meesho shipping label without the invoice. Use automatic detection on supported PDFs or select the label manually, then download for 4×6 thermal printing.'},
+ 'meesho-label-cropper':{title:'Meesho Label Cropper for 4×6 Thermal & A4 | PDFTech',description:'Crop and sort Meesho shipping labels, keep or remove invoices, and print 4×6 thermal or A4 sheets with packing picklists.'},
  'crop-pdf':{title:'Crop PDF Online and Trim Page Margins | PDFTech',description:'Crop PDF pages online by setting a visible crop rectangle. Trim blank margins or fit a specific area, such as a shipping label.'},
  'compress-pdf':{title:'Compress PDF Online and Reduce File Size | PDFTech',description:'Reduce PDF file size in your browser for email and uploads. Choose balanced compression, a smaller file, or clearer pages.'},
  'ocr-pdf':{title:'OCR PDF Online and Make Scans Searchable | PDFTech',description:'Recognize English text in scanned PDF pages. Export plain text or download a searchable PDF using browser-based OCR.'}
@@ -209,7 +209,7 @@ export function toolInfo(tool){
  const metadata=searchMetadata[tool.id];
  const description=metadata?.description ?? `${tool.name} with PDFTech. ${intro} ${tool.id==='sign-pdf'?'Add a visual signature in your browser.':'No sign-up required.'}`;
  const steps=[`Open ${tool.name} and choose ${tool.multiple?'your files':'your file'} (${formats}).`,settings,`Select “${tool.action}” and keep the tab open while processing finishes.`,`Download the result and check ${tool.id==='fingerprint-pdf'?'the checksum against the intended original file':'its content before sharing; retain your original file'}.`];
- if(tool.id==='flipkart-label-cropper'||tool.id==='amazon-label-cropper')steps.splice(1,2,'Choose a print layout and set invoice, sorting and picklist preferences.','Select “Generate labels” and preview the result before downloading.');
+ if(['flipkart-label-cropper','amazon-label-cropper','meesho-label-cropper'].includes(tool.id))steps.splice(1,2,'Choose a print layout and set invoice, sorting and picklist preferences.','Select “Generate labels” and preview the result before downloading.');
  const faqs=[{question:`What does PDFTech’s ${tool.name} tool do?`,answer:intro},{question:`What should I check when using ${tool.name}?`,answer:notes[tool.id]},{question:`Does ${tool.name} upload my document for processing?`,answer:`No. Server upload storage is disabled for this deployment. Document processing runs in your browser. Engine assets may download, and optional consented analytics is separate from document processing. See the privacy policy.`}];
  if(labelFaq)faqs.splice(1,0,labelFaq);
  return{title:metadata?.title ?? `${tool.name} Online Free | PDFTech`,description,intro,note:notes[tool.id],formats,settings,steps,faqs,related:relatedTools(tool)};

@@ -71,7 +71,11 @@ export function extractFlipkartRecord(items,region,source,options){
   const rows=lines.filter(l=>l.y<y(skuHeader)-2&&l.y>(footerTracking?y(footerTracking)+8:region.box.bottom+28));
   for(const row of rows){
    const qty=row.items.find(i=>x(i)>=x(qtyHeader)-2&&/^\d+$/.test(clean(i.str)));
-   const cells=row.items.filter(i=>x(i)>region.box.left+16&&x(i)<x(qtyHeader)-2);
+   const cells=row.items.filter(i=>x(i)<x(qtyHeader)-2&&clean(i.str));
+   // The first cell can be a line number. Keep the SKU even when it sits close to the crop edge.
+   const hasRowNumber=qty&&cells.length>1&&/^\d+$/.test(clean(cells[0].str))&&!clean(cells[1].str).startsWith('|')
+    &&(x(cells[0])<=region.box.left+16||cells.slice(1).some(i=>/\|/.test(i.str)));
+   if(hasRowNumber)cells.shift();
    const content=clean(cells.map(i=>i.str).join(' '));
    if(qty&&content){const parts=content.split('|');products.push({sku:clean(parts.shift()),product:clean(parts.join(' | ')),quantity:Number(qty.str),source:'label product table'});}
    else if(content&&products.length)products.at(-1).product=clean(products.at(-1).product+' '+content);
@@ -157,45 +161,77 @@ function orderAmazon(records,options){
   ||cmp(a.products[0]?.quantity,b.products[0]?.quantity)||a.position-b.position);
 }
 
-async function makeOutput(records,sources,options,market){
+async function makeOutput(records,sources,options,market,layoutFactory,summaryOnly=false){
  const pdf=await PDFDocument.create(),font=await pdf.embedFont(StandardFonts.Helvetica),bold=await pdf.embedFont(StandardFonts.HelveticaBold);
  const amazon=market==='Amazon',margin=Number(options.printMargin)*72/25.4,numberBand=!amazon&&enabled(options.pageNumbers)?14:0;
  const timestamp=new Intl.DateTimeFormat(undefined,{dateStyle:'medium',timeStyle:'short'}).format(new Date());
  let sheet=null,slot=0,picklistCount=0;
- const layout=options.paperLayout,perSheet=layout==='a4-4'?4:layout==='a4-2'?2:1;
- const reset=()=>{sheet=null;slot=0;};
+ const single=options.labelFormat==='single';
+ const layout=single?'a4-1':options.paperLayout,perSheet=layout==='a4-4'?4:layout==='a4-2'?2:1;
+ const reset=()=>{sheet=null;slot=0;customPrint?.reset();};
  function addPage(size){if(pdf.getPageCount()>=1500)throw new Error('Output exceeds 1500 pages. Reduce the batch or summary copies.');return pdf.addPage(size);}
- async function drawReference(ref,invoice=false,labelNumber=0){
+ const customPrint=layoutFactory&&!summaryOnly?await layoutFactory({pdf,font,options,addPage,numberBand}):null;
+ async function embedReference(ref){
   const p=sources[ref.fileIndex].pdf.getPage(ref.pageIndex),b=ref.box;
   if(!p.node.Contents())p.drawRectangle({x:0,y:0,width:0,height:0,opacity:0});
-  const embedded=await pdf.embedPage(p,{left:b.left,bottom:b.bottom,right:b.left+b.width,top:b.bottom+b.height});
-  if(invoice){reset();const out=addPage([595.28,841.89]),invoiceMargin=Math.max(margin,12),scale=Math.min((out.getWidth()-2*invoiceMargin)/b.width,(out.getHeight()-2*invoiceMargin-numberBand)/b.height);out.drawPage(embedded,{x:(out.getWidth()-b.width*scale)/2,y:out.getHeight()-invoiceMargin-b.height*scale,width:b.width*scale,height:b.height*scale});return;}
-  const annotations=[];
+  return pdf.embedPage(p,{left:b.left,bottom:b.bottom,right:b.left+b.width,top:b.bottom+b.height});
+ }
+ async function drawInvoice(ref,out,areaHeight){
+  const b=ref.box,embedded=await embedReference(ref),padding=Math.max(margin,12);
+  const scale=Math.min((out.getWidth()-2*padding)/b.width,(areaHeight-2*padding)/b.height);
+  if(scale<=0)throw new Error('Print margins leave no space for the invoice.');
+  out.drawPage(embedded,{x:(out.getWidth()-b.width*scale)/2,y:numberBand+areaHeight-padding-b.height*scale,width:b.width*scale,height:b.height*scale});
+ }
+ async function drawReference(ref,labelNumber=0){
+  const b=ref.box,embedded=await embedReference(ref);
+  if(single&&ref.invoiceRefs.length>1)throw new Error(`${ref.sourceName}, page ${ref.sourcePage}: choose Separate Page for shipments with multiple invoices.`);
+  const annotations=[],skuLines=[];
   if(amazon){
-   for(const product of ref.products.slice(0,3)){
-    annotations.push(`SKU ${product.sku||'unavailable'}  |  Qty ${product.quantity??'unavailable'}`);
+   for(const product of ref.products){
+    skuLines.push(plain(`( ${product.sku||'SKU unavailable'} ) (Qty: ${product.quantity??'unavailable'})`));
     if(enabled(options.listingName)&&product.product)annotations.push(product.product);
    }
-   if(ref.products.length>3)annotations.push(`+${ref.products.length-3} more listings (see picklist)`);
    if(enabled(options.labelDate))annotations.push(timestamp);
    if(enabled(options.pageNumbers))annotations.push(`Label ${labelNumber} / ${records.length}`);
   }
-  const annotationBand=annotations.length?annotations.length*9+4:0;
-  let size=layout.startsWith('a4')?[595.28,841.89]:layout==='thermal'?[288,432]:layout==='custom'?[Number(options.labelWidth)*72/25.4,Number(options.labelHeight)*72/25.4]:[Math.max(annotations.length?120:0,b.width+2*margin),b.height+2*margin+numberBand+annotationBand];
-  if(options.orientation==='landscape')size=[size[1],size[0]];
+  const skuHeight=skuLines.length*12+4;
+  const gap=b.skuGap;
+  const band=count=>count?count*9+4:0;
+  const cols=perSheet===4?2:1,rows=perSheet===1?1:2;
+  const fitSize=count=>layout.startsWith('a4')?[595.28,841.89]:layout==='thermal'?[288,432]:layout==='custom'?[Number(options.labelWidth)*72/25.4,Number(options.labelHeight)*72/25.4]:[Math.max(count?120:0,b.width+2*margin),b.height+2*margin+numberBand+band(count)];
+  const oriented=size=>!single&&options.orientation==='landscape'?[size[1],size[0]]:size;
+  const invoiceBand=size=>single&&ref.invoiceRefs.length?(size[1]-numberBand)*.52:0;
+  const provisional=oriented(fitSize(annotations.length));
+  const initialScale=Math.min((provisional[0]/cols-2*margin)/b.width,((provisional[1]-numberBand)/rows-invoiceBand(provisional)-2*margin-band(annotations.length))/b.height);
+  const inline=skuLines.length&&gap&&(gap.top-gap.bottom)*initialScale>=skuHeight
+   &&skuLines.every(line=>bold.widthOfTextAtSize(line,10)<=gap.width*initialScale-8);
+  if(!inline)annotations.unshift(...skuLines);
+  const annotationBand=band(annotations.length);
+  const size=oriented(fitSize(annotations.length));
   if(!sheet){sheet=addPage(size);slot=0;}
-  const cols=perSheet===4?2:1,rows=perSheet===1?1:2,cw=size[0]/cols,ch=(size[1]-numberBand)/rows;
+  const reserved=invoiceBand(size),cw=size[0]/cols,ch=(size[1]-numberBand)/rows-reserved;
   const scale=Math.min((cw-2*margin)/b.width,(ch-2*margin-annotationBand)/b.height);if(scale<=0)throw new Error('Print margins leave no space for the label.');
   const col=slot%cols,row=Math.floor(slot/cols);
-  const base=numberBand+(rows-1-row)*ch;
-  sheet.drawPage(embedded,{x:col*cw+(cw-b.width*scale)/2,y:base+annotationBand+(ch-annotationBand-b.height*scale)/2,width:b.width*scale,height:b.height*scale});
+  const base=numberBand+reserved+(rows-1-row)*ch;
+  const artX=col*cw+(cw-b.width*scale)/2,artY=base+annotationBand+(ch-annotationBand-b.height*scale)/2;
+  sheet.drawPage(embedded,{x:artX,y:artY,width:b.width*scale,height:b.height*scale});
+  if(inline){
+   const left=artX+gap.left*scale,top=artY+gap.top*scale;
+   sheet.drawRectangle({x:left,y:top-skuHeight,width:gap.width*scale,height:skuHeight,borderWidth:.5,borderColor:rgb(0,0,0)});
+   skuLines.forEach((line,i)=>sheet.drawText(line,{x:left+4,y:top-12-i*12,size:10,font:bold}));
+  }
   annotations.forEach((line,i)=>{
    const text=plain(line);
+   if(!inline&&i<skuLines.length){
+    sheet.drawText(text,{x:col*cw+8,y:base+5+(annotations.length-1-i)*9,size:Math.min(8,(cw-16)/bold.widthOfTextAtSize(text,1)),font:bold});
+    return;
+   }
    let length=text.length;
    while(length>0&&font.widthOfTextAtSize(text.slice(0,length)+(length<text.length?'...':''),8)>cw-16)length--;
    const value=length<text.length?text.slice(0,length)+'...':text;
    sheet.drawText(value,{x:col*cw+8,y:base+5+(annotations.length-1-i)*9,size:8,font});
   });
+  if(reserved)await drawInvoice(ref.invoiceRefs[0],sheet,reserved);
   slot++;if(slot===perSheet)reset();
  }
  function report(title,lines){
@@ -212,9 +248,18 @@ async function makeOutput(records,sources,options,market){
  }
  let batch=[];
  const batchOrders=new Set();
- for(const [index,r] of records.entries()){
-  await drawReference(r,false,index+1);
-  if(enabled(options.keepInvoice)&&r.invoiceRefs.length){reset();for(const invoice of r.invoiceRefs)await drawReference(invoice,true);}
+ for(const [index,r] of (summaryOnly?[]:records).entries()){
+  if(customPrint)await customPrint.draw(r,sources,index+1,records.length);
+  else{
+   await drawReference(r,index+1);
+   if(!single&&enabled(options.keepInvoice)&&r.invoiceRefs.length){
+    reset();
+    for(const invoice of r.invoiceRefs){
+     const page=addPage([595.28,841.89]);
+     await drawInvoice(invoice,page,page.getHeight()-numberBand);
+    }
+   }
+  }
   batch.push(r);
   (r.orderIds.length?r.orderIds:[r.id]).forEach(id=>batchOrders.add(id));
   if(enabled(options.picklists)&&(amazon?batchOrders.size:batch.length)>=Number(options.picklistInterval)){
@@ -222,8 +267,8 @@ async function makeOutput(records,sources,options,market){
   }
  }
  if(enabled(options.picklists)&&batch.length)picklist(batch);
- if(enabled(options.repeatCustomers)){
-  const groups=new Map();for(const r of records){const identity=key(r.address||r.customer);if(!identity)continue;if(!groups.has(identity))groups.set(identity,[]);groups.get(identity).push(r);}
+ if(enabled(options.repeatCustomers)&&(options.summaryPlacement!=='separate'||summaryOnly)){
+  const groups=new Map();for(const r of records){const identity=key(r.address||(market==='Meesho'?'':r.customer));if(!identity)continue;if(!groups.has(identity))groups.set(identity,[]);groups.get(identity).push(r);}
   const repeated=[...groups.values()].filter(group=>unique(group.flatMap(r=>r.orderIds.length?r.orderIds:[r.id])).length>1);
   for(let copy=0;copy<Number(options.summaryCopies);copy++)report(`Repeat customer orders - copy ${copy+1}`,[repeated.length?`${repeated.length} customers with multiple distinct orders. Matched using name and available address.`:'No repeated customers with multiple distinct orders were detected.',...repeated.flatMap(group=>group.flatMap(r=>[`${r.customer||'Customer name unavailable'} | Order: ${r.orderIds.join(', ')||'Unavailable'} | ${r.courier}`,...r.products.map(p=>`${p.sku} | ${p.product} | Qty: ${p.quantity}`)]))]);
  }
@@ -233,7 +278,7 @@ async function makeOutput(records,sources,options,market){
 export async function processFlipkart(items,input,progress,dependencies){
  return packageLabelOutputs(await analyzeFlipkart(items,input,progress,dependencies),progress);
 }
-export async function packageLabelOutputs(analysis,progress,market='Flipkart'){
+export async function packageLabelOutputs(analysis,progress,market='Flipkart',{order,layoutFactory}={}){
  const {records,sources,options}=analysis;
  const review=parseReviewIds(options.reviewIds),wanted=new Set(enabled(options.separateReview)?review.ids:[]),matched=new Set();
  if(enabled(options.separateReview)&&!review.ids.length)throw new Error('Enter at least one review order or shipment ID.');
@@ -242,8 +287,12 @@ export async function packageLabelOutputs(analysis,progress,market='Flipkart'){
  const outputs=[],partitions=enabled(options.mergeFiles)?[{name:market,records}]:sources.map((source,fileIndex)=>({name:`${fileIndex+1}-${source.name.replace(/\.pdf$/i,'').replace(/[^\w.-]/g,'_')}`,records:records.filter(r=>r.fileIndex===fileIndex)}));
  let pages=0,picklists=0;
  for(const part of partitions)for(const [suffix,list] of [['Labels',normal],['Review_Labels',reviewRecords]]){
-  const ids=new Set(part.records.map(r=>r.id)),selected=(market==='Amazon'?orderAmazon:orderFlipkart)(list.filter(r=>ids.has(r.id)),options);if(!selected.length)continue;
-  const out=await makeOutput(selected,sources,options,market);pages+=out.pages;picklists+=out.picklists;outputs.push({name:`${part.name}_${suffix}_Processed.pdf`,data:out.bytes});
+  const ids=new Set(part.records.map(r=>r.id)),selected=(order||(market==='Amazon'?orderAmazon:orderFlipkart))(list.filter(r=>ids.has(r.id)),options);if(!selected.length)continue;
+  const out=await makeOutput(selected,sources,options,market,layoutFactory);pages+=out.pages;picklists+=out.picklists;outputs.push({name:`${part.name}_${suffix}_Processed.pdf`,data:out.bytes});
+ }
+ if(market==='Meesho'&&enabled(options.repeatCustomers)&&options.summaryPlacement==='separate'){
+  const report=await makeOutput(records,sources,options,market,layoutFactory,true);
+  pages+=report.pages;outputs.push({name:'Meesho_Repeat_Customers.pdf',data:report.bytes});
  }
  const summary={labels:records.length,orders:unique(records.flatMap(r=>r.orderIds)).length,pages,picklists,couriers:Object.fromEntries(unique(records.map(r=>r.courier)).map(c=>[c,records.filter(r=>r.courier===c).length])),review:enabled(options.separateReview)?{matched:matched.size,unmatched:review.ids.filter(id=>!matched.has(id)),duplicates:review.duplicates}:undefined,warnings:analysis.warnings,records:records.map(({box,invoiceRefs,...record})=>({...record,invoiceCount:invoiceRefs.length}))};
  progress(1,'PDFs ready to preview and download.');

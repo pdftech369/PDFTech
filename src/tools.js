@@ -1,4 +1,4 @@
-import { amazonFields, flipkartFields, usesLabelWorkspace } from './flipkart-settings.js';
+import { labelFields, usesLabelWorkspace } from './flipkart-settings.js';
 const pageField = ['pages','Pages','text',''];
 const number = (key,label,value,min,max) => [key,label,'number',String(value),min,max];
 const text = (key,label,value='') => [key,label,'text',value];
@@ -108,10 +108,10 @@ export const extraTools = [
  ...[
   ['amazon','Amazon','Crop Amazon shipping labels, keep matched invoices and create SKU picklists. Print on 4×6-inch labels or A4 sheets.'],
   ['flipkart','Flipkart','Crop Flipkart shipping label PDFs, keep matched invoices and create packing picklists. Print on 4×6-inch labels or A4 sheets.'],
-  ['meesho','Meesho','Crop Meesho shipping label PDFs to remove the invoice area and prepare 4×6-inch labels for printing.']
+  ['meesho','Meesho','Crop Meesho shipping labels, keep matched invoices, and print thermal labels or A4 sheets with packing picklists.']
  ].map(([market,name,description])=>{
   const id=`${market}-label-cropper`;
-  const fields=market==='amazon'?amazonFields:market==='flipkart'?flipkartFields:[choice('labelOutput','Output size',[['thermal','4×6 inches'],['crop','Fit cropped label']])];
+  const fields=labelFields(name);
   return tool(id,`${name} Shipping Label Cropper`,'Shipping labels',description,[pageField,choice('cropMode','Crop mode',[['auto','Marketplace detection / preset'],['custom','Custom rectangle (percentages below)']]),...rect,...fields],'pdf',usesLabelWorkspace(id));
  }),
  tool('delete-pages','Delete pages','Organize','Remove selected pages while keeping the rest.',[pageField]),

@@ -31,12 +31,52 @@ export const amazonFields = [
  ['labelDate','Print Date time on label','checkbox','false'],
  ['paperLayout','Print layout','select','thermal',[['thermal','4×6-inch thermal'],['crop','Original crop size'],['a4-4','A4 · 4 labels']]],
 ];
-export const usesLabelWorkspace=id=>id==='flipkart-label-cropper'||id==='amazon-label-cropper';
-export const labelFields=market=>market==='Amazon'?amazonFields:flipkartFields;
+export const meeshoFields = [
+ ...flipkartFields.filter(([id])=>['courierSort','sellerSort','multiLast','separateReview','reviewIds','pageNumbers','mergeFiles','repeatCustomers','summaryCopies','picklists','picklistInterval','printMargin'].includes(id))
+  .map(field=>field[0]==='printMargin'?[...field.slice(0,3),'3',0,15]:field),
+ ['combineValmo','Treat ValmoExpress same as Valmo','checkbox','false'],
+ ['invoiceMode','Invoice mode','select','omit',[['omit','Remove invoice'],['trim','Keep Invoice'],['original','Keep Invoice (No Crop)'],['compact','Keep Invoice (fit to 4×4)']]],
+ ['labelDate','Print Date Time on Label','checkbox','false'],
+ ['datePlacement','Timestamp placement','select','bottom',[['top','Top margin'],['bottom','Bottom margin']]],
+ ['labelTimezone','Timestamp timezone (IANA name or blank for local)','text',''],
+ ['storeQR','Add Store Link QR','checkbox','false'],
+ ['storeURL','Store URL','url',''],
+ ['qrPlacement','Store QR placement','select','bottom-right',[['bottom-right','Bottom right'],['bottom-left','Bottom left'],['top-right','Top right'],['top-left','Top left']]],
+ ['printA4','Print on A4 (4 labels per page, 2 with invoice)','checkbox','false'],
+ ['paperLayout','Print layout','select','thermal',[['thermal','4×6-inch thermal (labels only)'],['crop','Original artwork size']]],
+ ['summaryPlacement','Repeat customer list location','select','end',[['end','End of the processed PDF'],['separate','Separate printable PDF']]],
+];
+export const usesLabelWorkspace=id=>['flipkart','amazon','meesho'].some(market=>id===market+'-label-cropper');
+export const labelFields=market=>market==='Meesho'?meeshoFields:market==='Amazon'?amazonFields:flipkartFields;
 export const labelDefaults=market=>Object.fromEntries(labelFields(market).map(([key,,,value])=>[key,value]));
+export const labelFormats=[
+ ['label','Label Only','Remove invoices','crop'],
+ ['a4','4 in 1 (A4)','Four labels per sheet','layout-grid'],
+ ['single','Single Page','Label and invoice together','file-text'],
+ ['separate','Separate Page','Label and invoice on different pages','book-open'],
+];
+export function labelFormatSettings(market,format){
+ const a4=format==='a4',invoice=format==='single'||format==='separate';
+ const paperLayout=a4&&market!=='Meesho'?'a4-4':labelDefaults(market).paperLayout;
+ return market==='Meesho'
+  ?{paperLayout,printA4:String(a4),invoiceMode:invoice?'trim':'omit'}
+  :{paperLayout,keepInvoice:String(invoice)};
+}
+export function selectedLabelFormat(market,options){
+ if(options.labelFormat)return options.labelFormat;
+ const keys=market==='Meesho'?['paperLayout','printA4','invoiceMode']:['paperLayout','keepInvoice'];
+ return ['label','a4',...(market==='Meesho'?[]:['separate'])].find(format=>{
+  const expected=labelFormatSettings(market,format);
+  return keys.every(key=>String(options[key])===expected[key]);
+ });
+}
 export function flipkartDefaults(){return Object.fromEntries(flipkartFields.map(([key,,,value])=>[key,value]));}
 export function validateFlipkartOptions(input={},market='Flipkart'){
  const result={...flipkartDefaults(),...labelDefaults(market),...input};
+ if(result.labelFormat){
+  if(!labelFormats.some(([value])=>value===result.labelFormat))throw new Error('Choose a valid label format.');
+  Object.assign(result,labelFormatSettings(market,result.labelFormat));
+ }
  for(const [key,label,type,,min,max] of labelFields(market)){
   if(type==='checkbox')result[key]=String(enabled(result[key]));
   if(type==='number'&&(!Number.isFinite(Number(result[key]))||Number(result[key])<min||Number(result[key])>max))throw new Error(`${label} must be between ${min} and ${max}.`);
@@ -50,5 +90,5 @@ export function restoreFlipkartSettings(storage,market='Flipkart'){
  try{const saved=JSON.parse(storage.getItem(`pdftech-${market.toLowerCase()}-settings`)||'{}');return validateFlipkartOptions(saved,market);}catch{return labelDefaults(market);}
 }
 export function saveFlipkartSettings(storage,options,market='Flipkart'){
- try{const safe=validateFlipkartOptions(options,market),preferences=Object.fromEntries(labelFields(market).filter(([key])=>!['reviewIds','manualLabels','manualInvoices'].includes(key)).map(([key])=>[key,safe[key]]));storage.setItem(`pdftech-${market.toLowerCase()}-settings`,JSON.stringify(preferences));}catch{/* Storage can be disabled. */}
+ try{const safe=validateFlipkartOptions(options,market),preferences=Object.fromEntries(labelFields(market).filter(([key])=>!['reviewIds','manualLabels','manualInvoices','storeURL'].includes(key)).map(([key])=>[key,safe[key]]));if(safe.labelFormat)preferences.labelFormat=safe.labelFormat;storage.setItem(`pdftech-${market.toLowerCase()}-settings`,JSON.stringify(preferences));}catch{/* Storage can be disabled. */}
 }

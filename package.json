@@ -13,6 +13,9 @@
   },
   "dependencies": {
     "@matbee/libreoffice-converter": "2.7.2",
+    "@neon/config": "^1.14.6",
+    "@neon/env": "^2.1.9",
+    "@neondatabase/serverless": "^1.2.1",
     "@neslinesli93/qpdf-wasm": "0.3.1",
     "dompurify": "3.4.17",
     "fflate": "0.8.3",
@@ -21,6 +24,7 @@
     "pdf-lib": "1.17.1",
     "pdfjs-dist": "4.10.38",
     "pptxgenjs": "4.0.1",
+    "qrcode": "1.5.4",
     "tesseract.js": "7.0.0",
     "utif": "3.1.0"
   },

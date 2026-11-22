@@ -75,8 +75,9 @@ function workspace(){
  disposeFlipkart?.();disposeFlipkart=null;
  if(usesLabelWorkspace(state.tool.id)){
   const id=state.tool.id;
-  disposeFlipkart=flipkartWorkspace(main,{state,inspectFile,processTool,loadRendered,rerender:()=>{if(state.tool?.id===id)workspace();}});
+  disposeFlipkart=flipkartWorkspace(main,{state,inspectFile,processTool,loadRendered,thumbnail,rerender:()=>{if(state.tool?.id===id)workspace();}});
   main.insertAdjacentHTML('beforeend',toolContent(state.tool));
+  refreshIcons();
   return;
  }
  disposeSignatureEditor?.();disposeSignatureEditor=null;
@@ -146,7 +147,9 @@ async function run(){
   if(!t.multiple&&t.id!=='compress-pdf'&&t.id!=='sign-pdf'&&!t.extra)parsePages(state.options.pages,state.files[0].count);
   state.error='';state.phase='processing';state.progress=0;workspace();await new Promise(r=>requestAnimationFrame(r));
   const result=await processTool(t,state.files,state.options,(value,message)=>{if(token!==generation)return;state.progress=value;state.message=message;const title=document.getElementById('progress-title'),bar=document.getElementById('progress-value');if(title)title.textContent=message;if(bar)bar.style.width=`${Math.round(value*100)}%`;});
-  if(token!==generation)return{status:'cancelled'};state.result={...result,url:URL.createObjectURL(result.blob)};state.phase='done';workspace();return{status:'complete',filename:result.name,bytes:result.blob.size,downloadUrl:state.result.url};
+  if(token!==generation)return{status:'cancelled'};state.result={...result,url:URL.createObjectURL(result.blob)};state.phase='done';workspace();
+  window.dispatchEvent(new CustomEvent('pdftech:tool-complete',{detail:t.id}));
+  return{status:'complete',filename:result.name,bytes:result.blob.size,downloadUrl:state.result.url};
  }catch(e){if(token!==generation)return{status:'cancelled'};state.phase='configure';state.error=e.message||'Something went wrong. Try a smaller or different file.';workspace();return{status:'error',message:state.error};}
 }
 function updateSeo(tool){

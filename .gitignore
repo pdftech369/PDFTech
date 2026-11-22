@@ -1,5 +1,6 @@
 node_modules/
 .env
+.env.local
 .sites-runtime/
 .review/
 .test-output/
@@ -7,3 +8,4 @@ node_modules/
 /output/pdf/
 dist/
 .wrangler/
+.neon

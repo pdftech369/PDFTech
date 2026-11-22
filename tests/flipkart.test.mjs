@@ -17,7 +17,7 @@ function drawLabel(page,n,{dx=0,dy=0,invoice=true,courier='E-Kart Logistics',sel
  draw('STD',192.75,800.75,8.25);draw(courier,216,801.5);draw('OD'+String(100000000000000000n+BigInt(n)),216,792.5);
  draw('AWB No. FMPP'+String(1000000000+n),210,770);draw('Shipping/Customer address:',264,653.75);
  draw('Name: Test Customer',264,644.75);draw('Test Address 123',264,636.5);draw('Sold By:'+seller+',',192.75,589.25);
- draw('SKU ID | Description',258,557);draw('QTY',389.25,557);draw('1',192,548);draw('SKU-'+n+' | Test product',198,548);draw(String(quantity),389.25,548);
+ draw('SKU ID | Description',258,557);draw('QTY',389.25,557);draw('1',192,548);draw('SKU-'+n,195,548);draw('| Test product',225,548);draw(String(quantity),389.25,548);
  draw('FMPP'+String(1000000000+n),198.75,500);draw('Not for resale.',192.75,468.5);if(extra)draw(extra,200,520);
  if(invoice){draw('Tax Invoice',51.75,442.25,8.25);draw('OD'+String(100000000000000000n+BigInt(n)),114,432.5);}
 }
@@ -31,6 +31,21 @@ test('extracts actual fields, associates invoices and matches reference crop geo
 });
 test('100 labels and picklists every 15 labels preserve every shipment',async()=>{
  const out=await run([await fixture(100)],{picklists:'true'});assert.equal(out.summary.labels,100);assert.equal(out.summary.orders,100);assert.equal(out.summary.picklists,7);assert.ok((await pdf(out)).getPageCount()>=107);assert.equal(new Set(out.summary.records.flatMap(r=>r.orderIds)).size,100);
+});
+test('Flipkart format cards assemble label-only, four-up, combined and split PDFs',async()=>{
+ const item=await fixture(4);
+ for(const [labelFormat,pages] of [['label',4],['a4',1],['single',4],['separate',8]]){
+  const output=await run([item],{labelFormat});
+  assert.equal(output.summary.pages,pages);
+  assert.equal(output.summary.labels,4);
+  const doc=await pdf(output);
+  if(labelFormat==='single'){
+   assert.equal(doc.getPage(0).getWidth(),595.28);
+   const [page]=await outputText(output.previews[0].data);
+   assert.match(page,/SKU-0/);
+   assert.match(page,/Tax Invoice/);
+  }
+ }
 });
 test('sorting precedence, stable ties and quantity versus distinct orders',async()=>{
  const records=[{position:0,courier:'B',seller:'X',packaging:'Plastic',large:false,multi:false},{position:1,courier:'A',seller:'Y',packaging:'NPP',large:true,multi:false},{position:2,courier:'A',seller:'X',packaging:'Unknown',large:false,multi:true},{position:3,courier:'A',seller:'X',packaging:'NPP',large:false,multi:false}];
@@ -81,4 +96,22 @@ test('provided original sample: five complete shipments and five associated invo
 const reference='C:/Users/Nilu Dudhat/Downloads/c3a830ad-4636-484f-a006-d29a074aeecb.pdf';
 test('provided reference: preserves all 21 pre-cropped label geometries',{skip:!existsSync(reference)},async()=>{
  const out=await run([{data:new Uint8Array(readFileSync(reference)),file:{name:'cropped-reference.pdf'}}]);assert.equal(out.summary.labels,21);assert.equal(out.summary.orders,21);const doc=await pdf(out);assert.ok(doc.getPages().every(p=>p.getWidth()===238&&p.getHeight()===365));
+});
+
+const skuSample='C:/Users/Nilu Dudhat/Downloads/Flipkart/Source.pdf';
+test('provided SKU sample keeps the original SKU and quantity table in print output',{skip:!existsSync(skuSample)},async()=>{
+ const item={data:new Uint8Array(readFileSync(skuSample)),file:{name:'sku-sample.pdf'}};
+ for(const options of [{},{paperLayout:'thermal',keepInvoice:true},{paperLayout:'a4-4'}]){
+  const result=await run([item],options);
+  assert.equal(result.summary.records[0].products[0].sku,'E601-8E');
+  assert.equal(result.summary.records[0].products[0].quantity,1);
+  const doc=await deps.loadRendered(result.previews[0].data);
+  try{
+   const page=await doc.getPage(1),items=(await page.getTextContent()).items;
+   const sku=items.find(i=>i.str==='E601-8E'),heading=items.find(i=>i.str==='QTY');
+   assert.ok(sku&&heading);
+   const qty=items.find(i=>i.str==='1'&&Math.abs(i.transform[5]-sku.transform[5])<1&&Math.abs(i.transform[4]-heading.transform[4])<1);
+   assert.ok(qty);
+  }finally{await doc.destroy();}
+ }
 });

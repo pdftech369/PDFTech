@@ -1,3 +1,4 @@
+import { neon } from '@neondatabase/serverless';
 import { tools } from '../src/tools.js';
 import siteConfig from '../site.config.json' with { type:'json' };
 
@@ -11,6 +12,32 @@ export default {
   // Stored documents are deliberately not served through the public site.
   if(url.pathname==='/documents'||url.pathname.startsWith('/documents/'))return json({error:'Not found.'},404);
   if(!url.pathname.startsWith('/api/'))return env.ASSETS.fetch(request);
+  if(url.pathname==='/api/health/database'&&env.PDFTECH_LOCAL_DB_CHECK==='true'){
+   if(request.method!=='GET')return json({error:'Use GET to check the database.'},405,{Allow:'GET'});
+   if(!env.DATABASE_URL)return json({error:'Database is not configured.'},503);
+   try{
+    const sql=neon(env.DATABASE_URL);
+    const [result]=await sql`SELECT 1 AS ready`;
+    if(result?.ready===1)return json({database:'ok'});
+   }catch{
+    return json({error:'Database unavailable.'},503);
+   }
+   return json({error:'Unexpected database response.'},503);
+  }
+  const usage=url.pathname.match(/^\/api\/tool-usage\/([a-z0-9-]+)$/);
+  if(usage&&toolIds.has(usage[1])){
+   if(request.method!=='POST')return json({error:'Use POST to record tool usage.'},405,{Allow:'POST'});
+   if(request.headers.get('Origin')!==url.origin||request.headers.get('Sec-Fetch-Site')!=='same-origin')return json({error:'Tool usage must originate from this website.'},403);
+   if(!env.DATABASE_URL)return json({error:'Tool usage storage is unavailable.'},503);
+   try{
+    const sql=neon(env.DATABASE_URL);
+    await sql`INSERT INTO tool_usage (tool_id, ip_address, country, region)
+      VALUES (${usage[1]}, ${request.headers.get('CF-Connecting-IP')}, ${request.cf?.country??null}, ${request.cf?.region??null})`;
+    return new Response(null,{status:204,headers:{'Cache-Control':'no-store'}});
+   }catch{
+    return json({error:'Tool usage could not be recorded.'},503);
+   }
+  }
   const match=url.pathname.match(/^\/api\/uploads\/([a-z0-9-]+)$/);
   if(!match||!toolIds.has(match[1]))return json({error:'Unknown upload tool.'},404);
   if(request.method!=='POST')return json({error:'Use POST to upload a file.'},405,{Allow:'POST'});

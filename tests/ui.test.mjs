@@ -48,5 +48,22 @@ for(const tool of tools)test(`workspace: ${tool.id}`,async()=>{
  await input.onchange({target:{files:[file]}});
  assert.ok(document.getElementById('process'),document.getElementById('error-container').textContent);
  for(const [key,label] of tool.fields||[])assert.equal(document.querySelector(`label[for="${key}"]`).textContent,label);
+ if(tool.id.endsWith('-label-cropper')){
+  const cards=[...document.querySelectorAll('#fk-formats input')];
+  assert.deepEqual(cards.map(card=>card.value),['label','a4','single','separate']);
+  const selected=()=>registrations.get('list_pdf_tools').execute().workspace.settings;
+  const meesho=tool.id.startsWith('meesho');
+  for(const card of [cards[1],cards[0],cards[2],cards[3]]){
+   card.click();
+   assert.equal(selected().labelFormat,card.value);
+   assert.equal(selected()[meesho?'invoiceMode':'keepInvoice'],['single','separate'].includes(card.value)?(meesho?'trim':'true'):(meesho?'omit':'false'));
+   if(card.value==='a4')assert.equal(selected()[meesho?'printA4':'paperLayout'],meesho?'true':'a4-4');
+  }
+  const invoice=document.getElementById(meesho?'invoiceMode':'keepInvoice');
+  if(meesho){invoice.value='omit';invoice.dispatchEvent(new dom.window.Event('input'));}
+  else invoice.click();
+  assert.equal(selected().labelFormat,undefined);
+  assert.equal(document.querySelector('#fk-formats input:checked').value,'label');
+ }
  if(tool.id==='protect-pdf'){const p=document.getElementById('password');p.value='secret-test';p.dispatchEvent(new dom.window.Event('input'));const state=registrations.get('list_pdf_tools').execute();assert.equal(state.workspace.settings.password,'set');assert.ok(!JSON.stringify(state).includes('secret-test'));}
 });
