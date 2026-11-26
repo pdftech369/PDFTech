@@ -187,8 +187,9 @@ async function makeOutput(records,sources,options,market,layoutFactory,summaryOn
   if(single&&ref.invoiceRefs.length>1)throw new Error(`${ref.sourceName}, page ${ref.sourcePage}: choose Separate Page for shipments with multiple invoices.`);
   const annotations=[],skuLines=[];
   if(amazon){
+   const printSkuQuantity=enabled(options.printSkuQuantity??true);
    for(const product of ref.products){
-    skuLines.push(plain(`( ${product.sku||'SKU unavailable'} ) (Qty: ${product.quantity??'unavailable'})`));
+    if(printSkuQuantity)skuLines.push(plain(`( ${product.sku||'SKU unavailable'} ) (Qty: ${product.quantity??'unavailable'})`));
     if(enabled(options.listingName)&&product.product)annotations.push(product.product);
    }
    if(enabled(options.labelDate))annotations.push(timestamp);

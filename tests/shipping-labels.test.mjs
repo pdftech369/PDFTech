@@ -75,6 +75,16 @@ test('Amazon matches image-only labels by OCR order ID and extracts staggered in
   assert.deepEqual(rows.map(i=>i.str),['( SAMPLE-SKU ) (Qty: 2)','( OTHER-SKU ) (Qty: 1)']);
   assert.ok(rows.every(i=>i.transform[5]>90&&i.transform[5]<135));
  }finally{await doc.destroy();}
+ const withoutSku=validateFlipkartOptions({printSkuQuantity:false,listingName:true,picklists:true},'Amazon');
+ const outputWithoutSku=await packageLabelOutputs({...analysis,options:withoutSku},()=>{},'Amazon');
+ const withoutSkuDoc=await getDocument({data:outputWithoutSku.previews[0].data.slice(),useSystemFonts:true}).promise;
+ try{
+  const labelText=(await (await withoutSkuDoc.getPage(1)).getTextContent()).items.map(i=>i.str).join(' ');
+  const picklistText=(await (await withoutSkuDoc.getPage(2)).getTextContent()).items.map(i=>i.str).join(' ');
+  assert.doesNotMatch(labelText,/SAMPLE-SKU|OTHER-SKU|Qty:/);
+  assert.match(labelText,/Another listing/);
+  assert.match(picklistText,/SAMPLE-SKU.*Qty: 2/);
+ }finally{await withoutSkuDoc.destroy();}
  for(const [labelFormat,pages] of [['label',1],['a4',1],['single',1],['separate',2]]){
   const options=validateFlipkartOptions({labelFormat,picklists:false},'Amazon');
   const output=await packageLabelOutputs({...analysis,options},()=>{},'Amazon');

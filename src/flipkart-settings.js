@@ -27,6 +27,7 @@ export const enabled=value=>value===true||value==='true';
 export const amazonFields = [
  ...flipkartFields.filter(([id])=>['multiLast','separateReview','reviewIds','keepInvoice','pageNumbers','mergeFiles','repeatCustomers','picklists','picklistInterval'].includes(id))
   .map(field=>field[0]==='mergeFiles'?[...field.slice(0,3),'false']:field[0]==='picklists'?[...field.slice(0,3),'true']:field[0]==='picklistInterval'?[field[0],'Orders per picklist',...field.slice(2)]:field),
+ ['printSkuQuantity','Print SKU and quantity','checkbox','true'],
  ['listingName','Add listing name in label','checkbox','false'],
  ['labelDate','Print Date time on label','checkbox','false'],
  ['paperLayout','Print layout','select','thermal',[['thermal','4×6-inch thermal'],['crop','Original crop size'],['a4-4','A4 · 4 labels']]],
