@@ -12,7 +12,13 @@ const plain=s=>String(s??'').replace(/[^\x20-\x7E\u00A0-\u00FF]/g,'?');
 const key=s=>clean(s).toUpperCase();
 export function textLines(items){
  const rows=[];
- for(const item of items.filter(i=>clean(i.str)).sort((a,b)=>y(b)-y(a)||x(a)-x(b))){let row=rows.find(r=>Math.abs(r.y-y(item))<1.5);if(!row){row={y:y(item),items:[]};rows.push(row);}row.items.push(item);}
+ for(const item of items.filter(i=>clean(i.str)).sort((a,b)=>y(b)-y(a)||x(a)-x(b))){
+  const baseline=y(item);
+  // Items descend by Y and row baselines are at least 1.5 points apart.
+  let row=rows.at(-1);
+  if(!row||row.y-baseline>=1.5){row={y:baseline,items:[]};rows.push(row);}
+  row.items.push(item);
+ }
  return rows.map(r=>({...r,items:r.items.sort((a,b)=>x(a)-x(b)),text:clean(r.items.map(i=>i.str).join(' '))}));
 }
 export function parseReviewIds(value){

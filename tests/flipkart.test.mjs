@@ -6,12 +6,17 @@ import {PDFDocument,degrees} from 'pdf-lib';
 import {DOMMatrix,ImageData,Path2D} from '@napi-rs/canvas';
 import {unzipSync} from 'fflate';
 import {parsePages} from '../src/tools.js';
-import {analyzeFlipkart,processFlipkart,orderFlipkart,parseReviewIds} from '../src/flipkart-processing.js';
+import {analyzeFlipkart,processFlipkart,orderFlipkart,parseReviewIds,textLines} from '../src/flipkart-processing.js';
 import {flipkartDefaults,validateFlipkartOptions,saveFlipkartSettings,restoreFlipkartSettings} from '../src/flipkart-settings.js';
 Object.assign(globalThis,{DOMMatrix,ImageData,Path2D});
 const pdfjs=await import('pdfjs-dist/legacy/build/pdf.mjs');
 const deps={parsePages,loadRendered:data=>pdfjs.getDocument({data:data.slice(),isEvalSupported:false,standardFontDataUrl:resolve('node_modules/pdfjs-dist/standard_fonts')+'/'}).promise};
 const defaults={...flipkartDefaults(),pages:'all',cropMode:'auto'};
+test('text lines use the row baseline and sort each row left to right',()=>{
+ const item=(str,x,y)=>({str,transform:[1,0,0,1,x,y]});
+ const lines=textLines([item('Next',10,8.5),item('Right',20,10),item(' ',0,12),item('Left',5,9)]);
+ assert.deepEqual(lines.map(({y,text})=>[y,text]),[[10,'Left Right'],[8.5,'Next']]);
+});
 function drawLabel(page,n,{dx=0,dy=0,invoice=true,courier='E-Kart Logistics',seller='Seller A',quantity=1,extra=''}={}){
  const draw=(s,x,y,size=6)=>page.drawText(s,{x:x+dx,y:y+dy,size});
  draw('STD',192.75,800.75,8.25);draw(courier,216,801.5);draw('OD'+String(100000000000000000n+BigInt(n)),216,792.5);
