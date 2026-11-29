@@ -28,7 +28,7 @@ test('all canonical pages have valid metadata, content, structured data and inte
   assert.equal(doc.querySelectorAll('h1').length,1,url);
   assert.equal(doc.querySelectorAll('body > .header').length,1,url);
   assert.equal(doc.querySelectorAll('footer').length,1,url);
-  assert.ok(doc.querySelector('header #tools-menu-button'),url);
+  assert.ok(doc.querySelector('header .desktop-nav a[href="/#all-tools"]'),url);
   assert.ok(doc.querySelector('header #shipping-menu-button'),url);
   assert.ok(doc.querySelector('header a[href="/blog"]'),url);
   assert.ok(doc.querySelector('header a[href="/roadmap"]'),url);

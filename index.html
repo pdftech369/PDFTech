@@ -23,16 +23,13 @@
   <a class="brand" href="/" aria-label="PDFTech home"><span class="brand-mark" aria-hidden="true"></span><span>PDFTech<span class="brand-dot">.</span></span></a>
   <nav class="desktop-nav" aria-label="Main navigation">
    <div class="nav-menu"><button id="shipping-menu-button" aria-expanded="false" aria-controls="shipping-menu">Label croppers <i data-lucide="chevron-down"></i></button></div>
-   <div class="nav-menu"><button id="tools-menu-button" aria-expanded="false" aria-controls="tools-menu">PDF tools <i data-lucide="chevron-down"></i></button></div>
+   <a href="/#all-tools">PDF tools</a>
+   <a href="/#how-it-works">How it works</a>
    <a href="/blog">Blog</a>
    <a class="roadmap-nav" href="/roadmap">Coming Soon</a>
-   <a href="/#how-it-works">How it works</a>
-   <a href="/about">Why PDFTech?</a>
-   <a href="/#privacy">Privacy</a>
-   <a href="/#faq">FAQ</a>
   </nav>
-  <div id="tools-menu" class="tools-menu" aria-label="PDF tools" hidden><nav class="mobile-site-nav" aria-label="Main navigation"><a href="/">Home</a></nav><strong class="mobile-tools-heading">PDF tools</strong></div>
-  <div id="shipping-menu" class="tools-menu shipping-menu" aria-label="Label croppers" hidden></div><div class="nav-end"><button class="mobile-shipping" id="mobile-shipping" aria-expanded="false" aria-controls="shipping-menu">Label croppers</button><span class="nav-private"><i data-lucide="shield-check"></i> Browser-based tools</span><a class="button small primary" href="/#all-tools">Explore tools</a><button class="mobile-menu icon-button" id="mobile-menu" aria-controls="tools-menu" aria-label="Open main menu" aria-expanded="false"><i data-lucide="menu"></i></button></div>
+  <div id="mobile-nav-menu" class="tools-menu" hidden><nav class="mobile-site-nav" aria-label="Main navigation"><a href="/">Home</a></nav></div>
+  <div id="shipping-menu" class="tools-menu shipping-menu" aria-label="Label croppers" hidden></div><div class="nav-end"><button class="mobile-shipping" id="mobile-shipping" aria-expanded="false" aria-controls="shipping-menu">Label croppers</button><span class="nav-private"><i data-lucide="shield-check"></i> Browser-based tools</span><button class="mobile-menu icon-button" id="mobile-menu" aria-controls="mobile-nav-menu" aria-label="Open main menu" aria-expanded="false"><i data-lucide="menu"></i></button></div>
  </div></header>
  <main id="main" tabindex="-1"><div class="home-v2">
  <link rel="stylesheet" href="/home-v2.css">
@@ -650,7 +647,7 @@
   </div>
   <div class="footer-bottom"><span>© 2026 PDFTech</span><span><i data-lucide="lock-keyhole"></i> Files stay in your browser.</span></div>
  </footer>
- <nav class="site-links" aria-label="About PDFTech"><a href="/about">About</a><a href="/contact">Contact</a><a href="/privacy-policy">Privacy policy</a><a href="/terms">Terms</a><a href="/faq">FAQ</a><a href="/sitemap.xml">Sitemap</a><button type="button" id="privacy-choices" hidden>Privacy choices</button></nav>
+ <nav class="site-links" aria-label="About PDFTech"><a href="/about">Why PDFTech?</a><a href="/contact">Contact</a><a href="/privacy-policy">Privacy policy</a><a href="/terms">Terms</a><a href="/faq">FAQ</a><a href="/sitemap.xml">Sitemap</a><button type="button" id="privacy-choices" hidden>Privacy choices</button></nav>
  <div class="toast" id="toast" role="status" hidden></div>
 
  <script type="module" src="/app.js"></script>

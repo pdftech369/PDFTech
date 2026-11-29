@@ -17,15 +17,19 @@ test('prerendered homepage initializes category and search controls on direct vi
  const cards=()=>[...document.querySelectorAll('#tool-grid .tool-card')].map(card=>card.getAttribute('href'));
  const pdfTools=tools.filter(tool=>tool.category!=='Shipping labels');
  const menuButton=document.getElementById('mobile-menu');
- const menu=document.getElementById('tools-menu');
+ const menu=document.getElementById('mobile-nav-menu');
  assert.equal(menu.hidden,true);
  menuButton.click();
  assert.equal(menu.hidden,false);
  assert.equal(menuButton.getAttribute('aria-expanded'),'true');
  assert.deepEqual([...menu.querySelectorAll('.mobile-site-nav a')].map(link=>link.getAttribute('href')),
-  ['/','/blog','/roadmap','/#how-it-works','/about','/#privacy','/#faq']);
+  ['/','/#all-tools','/#how-it-works','/blog','/roadmap']);
+ assert.equal(document.querySelector('.site-links a[href="/about"]').textContent,'Why PDFTech?');
+ assert.ok(document.querySelector('.site-links a[href="/privacy-policy"]'));
+ assert.ok(document.querySelector('.site-links a[href="/faq"]'));
  assert.ok(document.querySelector('header .brand-mark'));
- assert.ok(menu.querySelector('a[href="/merge-pdf"]'));
+ assert.equal(menu.querySelector('a[href="/merge-pdf"]'),null);
+ assert.equal(document.querySelector('.desktop-nav a[href="/#all-tools"]').textContent,'PDF tools');
  assert.equal(document.querySelectorAll('header').length,1);
  const shippingMenu=document.getElementById('shipping-menu');
  assert.deepEqual([...shippingMenu.querySelectorAll('a')].map(link=>link.getAttribute('href')),
@@ -33,6 +37,11 @@ test('prerendered homepage initializes category and search controls on direct vi
  document.getElementById('mobile-shipping').click();
  assert.equal(shippingMenu.hidden,false);
  assert.equal(menu.hidden,true);
+ document.dispatchEvent(new window.KeyboardEvent('keydown',{key:'Escape'}));
+ const shippingTrigger=document.getElementById('shipping-menu-button');
+ shippingTrigger.click();
+ assert.equal(shippingMenu.parentElement,shippingTrigger.parentElement);
+ assert.equal(shippingMenu.hidden,false);
  for(const [market,extension] of [['amazon','ico'],['flipkart','png'],['meesho','ico']]){
   const href=`/${market}-label-cropper`,src=`/marketplace/${market}.${extension}`;
   assert.equal(shippingMenu.querySelector(`a[href="${href}"] img`)?.getAttribute('src'),src);
