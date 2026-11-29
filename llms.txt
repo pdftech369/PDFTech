@@ -39,69 +39,69 @@
 - [Compress PDF](https://pdftech.in/compress-pdf): Reduce file size with adjustable image quality.
 - [Merge PDF](https://pdftech.in/merge-pdf): Combine your PDFs in the order you choose.
 - [JPG to PDF](https://pdftech.in/jpg-to-pdf): Turn images into a PDF. Adjust the order and page size.
-- [Add text to PDF](https://pdftech.in/edit-pdf): Place new text on your PDF without changing the original content.
+- [Add text to PDF](https://pdftech.in/add-text-to-pdf): Place new text on your PDF without changing the original content.
 - [Sign PDF](https://pdftech.in/sign-pdf): Create a signature, then place and resize it on any PDF page.
 - [PDF to JPG](https://pdftech.in/pdf-to-jpg): Convert each selected page into an image. Multiple pages download as a ZIP.
 - [Split PDF](https://pdftech.in/split-pdf): Select pages to extract into a new PDF.
 - [Organize PDF](https://pdftech.in/organize-pdf): Set the page order and leave out unwanted pages.
 - [Rotate PDF](https://pdftech.in/rotate-pdf): Rotate all pages or just the ones you select.
 - [Watermark PDF](https://pdftech.in/watermark-pdf): Add a subtle text watermark to your PDF pages.
-- [Page numbers](https://pdftech.in/number-pdf): Add page numbers to the bottom of your PDF pages.
+- [Page numbers](https://pdftech.in/add-page-numbers-to-pdf): Add page numbers to the bottom of your PDF pages.
 - [PDF to Text](https://pdftech.in/pdf-to-text): Extract selectable text into a plain text file.
 - [Amazon Shipping Label Cropper](https://pdftech.in/amazon-label-cropper): Crop Amazon shipping labels, keep matched invoices and create SKU picklists. Print on 4×6-inch labels or A4 sheets.
 - [Flipkart Shipping Label Cropper](https://pdftech.in/flipkart-label-cropper): Crop Flipkart shipping label PDFs, keep matched invoices and create packing picklists. Print on 4×6-inch labels or A4 sheets.
 - [Meesho Shipping Label Cropper](https://pdftech.in/meesho-label-cropper): Crop Meesho shipping labels, keep matched invoices, and print thermal labels or A4 sheets with packing picklists.
-- [Delete pages](https://pdftech.in/delete-pages): Remove selected pages while keeping the rest.
-- [Reverse pages](https://pdftech.in/reverse-pages): Reverse the order of every page.
-- [Duplicate pages](https://pdftech.in/duplicate-pages): Append copies of the selected pages.
-- [Add blank pages](https://pdftech.in/add-blank-page): Insert blank pages after a selected page.
-- [Alternate merge](https://pdftech.in/alternate-merge): Interleave one page from each PDF in the order shown.
-- [Duplex collate](https://pdftech.in/duplex-collate): Combine front scans with reversed back scans.
+- [Delete pages](https://pdftech.in/delete-pdf-pages): Remove selected pages while keeping the rest.
+- [Reverse pages](https://pdftech.in/reverse-pdf-pages): Reverse the order of every page.
+- [Duplicate pages](https://pdftech.in/duplicate-pdf-pages): Append copies of the selected pages.
+- [Add blank pages](https://pdftech.in/add-blank-pages-to-pdf): Insert blank pages after a selected page.
+- [Alternate merge](https://pdftech.in/merge-pdfs-alternating-pages): Interleave one page from each PDF in the order shown.
+- [Duplex collate](https://pdftech.in/collate-duplex-pdf-scans): Combine front scans with reversed back scans.
 - [Overlay PDFs](https://pdftech.in/overlay-pdf): Overlay the second PDF on the first. Page sizes may differ.
-- [Multiple pages per sheet](https://pdftech.in/n-up-pdf): Arrange pages on sheets for printing.
+- [Multiple pages per sheet](https://pdftech.in/print-multiple-pdf-pages-per-sheet): Arrange pages on sheets for printing.
 - [Booklet](https://pdftech.in/pdf-booklet): Arrange pages for double-sided booklet printing.
-- [Combine to one page](https://pdftech.in/combine-single-page): Stack selected pages into a single long page.
-- [Divide pages](https://pdftech.in/divide-pages): Split each page into vertical or horizontal halves.
+- [Combine to one page](https://pdftech.in/combine-pdf-pages-into-one-page): Stack selected pages into a single long page.
+- [Divide pages](https://pdftech.in/divide-pdf-pages): Split each page into vertical or horizontal halves.
 - [Crop PDF](https://pdftech.in/crop-pdf): Set a visible crop rectangle. Cropping does not remove hidden content.
 - [Resize pages](https://pdftech.in/resize-pdf): Fit pages to a standard paper size.
-- [Custom rotation](https://pdftech.in/rotate-custom): Rotate page artwork on an expanded canvas.
-- [Split into separate pages](https://pdftech.in/split-each-page): Download every page as a separate PDF in a ZIP.
-- [Split by file size](https://pdftech.in/split-by-size): Group pages into PDFs below your chosen size.
-- [Split by text](https://pdftech.in/split-by-text): Start a new PDF at each page containing your phrase.
-- [Split by bookmarks](https://pdftech.in/split-by-bookmarks): Split at top-level document bookmarks.
+- [Custom rotation](https://pdftech.in/rotate-pdf-by-custom-angle): Rotate page artwork on an expanded canvas.
+- [Split into separate pages](https://pdftech.in/split-pdf-into-individual-pages): Download every page as a separate PDF in a ZIP.
+- [Split by file size](https://pdftech.in/split-pdf-by-file-size): Group pages into PDFs below your chosen size.
+- [Split by text](https://pdftech.in/split-pdf-by-text): Start a new PDF at each page containing your phrase.
+- [Split by bookmarks](https://pdftech.in/split-pdf-by-bookmarks): Split at top-level document bookmarks.
 - [PDFs to ZIP](https://pdftech.in/pdf-to-zip): Bundle original PDFs in a ZIP archive.
-- [Page dimensions](https://pdftech.in/page-dimensions): Download page sizes and rotations as JSON.
-- [View metadata](https://pdftech.in/view-metadata): Download the document information as JSON.
-- [Edit metadata](https://pdftech.in/edit-metadata): Set the title, author, subject and keywords.
-- [Remove metadata](https://pdftech.in/remove-metadata): Remove document information and the XMP metadata stream.
-- [Remove annotations](https://pdftech.in/remove-annotations): Remove comments, links and form widgets. Form values will be lost.
-- [Flatten forms](https://pdftech.in/flatten-pdf): Make filled form fields permanent page content.
-- [Fill PDF forms](https://pdftech.in/form-filler): Fill named text, checkbox, dropdown and radio fields using JSON.
-- [Inspect form fields](https://pdftech.in/form-fields): Download field names, types and current values as JSON.
-- [Create form fields](https://pdftech.in/form-creator): Add text fields or checkboxes using JSON. Coordinates are PDF points from the bottom left.
-- [Header and footer](https://pdftech.in/header-footer): Add text headers and footers. Use {page} and {total}.
-- [Bates numbering](https://pdftech.in/bates-numbering): Add padded document numbers with a prefix.
-- [Page labels](https://pdftech.in/add-page-labels): Set page labels for PDF viewers.
-- [Add bookmarks](https://pdftech.in/bookmark): Create top-level bookmarks from a JSON list of title and page.
-- [Table of contents](https://pdftech.in/table-of-contents): Add a contents page from top-level PDF bookmarks.
-- [Extract attachments](https://pdftech.in/extract-attachments): Download embedded files as a ZIP. Treat extracted files as untrusted.
-- [Add attachments](https://pdftech.in/add-attachments): Choose a PDF first, then files to embed. Attachments are stored without execution.
-- [Remove attachments](https://pdftech.in/remove-attachments): Remove embedded file entries and attachment annotations.
+- [Page dimensions](https://pdftech.in/measure-pdf-page-dimensions): Download page sizes and rotations as JSON.
+- [View metadata](https://pdftech.in/view-pdf-metadata): Download the document information as JSON.
+- [Edit metadata](https://pdftech.in/edit-pdf-metadata): Set the title, author, subject and keywords.
+- [Remove metadata](https://pdftech.in/remove-pdf-metadata): Remove document information and the XMP metadata stream.
+- [Remove annotations](https://pdftech.in/remove-pdf-annotations): Remove comments, links and form widgets. Form values will be lost.
+- [Flatten forms](https://pdftech.in/flatten-pdf-forms): Make filled form fields permanent page content.
+- [Fill PDF forms](https://pdftech.in/fill-pdf-forms): Fill named text, checkbox, dropdown and radio fields using JSON.
+- [Inspect form fields](https://pdftech.in/inspect-pdf-form-fields): Download field names, types and current values as JSON.
+- [Create form fields](https://pdftech.in/create-pdf-form-fields): Add text fields or checkboxes using JSON. Coordinates are PDF points from the bottom left.
+- [Header and footer](https://pdftech.in/add-header-and-footer-to-pdf): Add text headers and footers. Use {page} and {total}.
+- [Bates numbering](https://pdftech.in/add-bates-numbers-to-pdf): Add padded document numbers with a prefix.
+- [Page labels](https://pdftech.in/add-pdf-page-labels): Set page labels for PDF viewers.
+- [Add bookmarks](https://pdftech.in/add-pdf-bookmarks): Create top-level bookmarks from a JSON list of title and page.
+- [Table of contents](https://pdftech.in/add-table-of-contents-to-pdf): Add a contents page from top-level PDF bookmarks.
+- [Extract attachments](https://pdftech.in/extract-pdf-attachments): Download embedded files as a ZIP. Treat extracted files as untrusted.
+- [Add attachments](https://pdftech.in/add-attachments-to-pdf): Choose a PDF first, then files to embed. Attachments are stored without execution.
+- [Remove attachments](https://pdftech.in/remove-pdf-attachments): Remove embedded file entries and attachment annotations.
 - [Protect PDF](https://pdftech.in/protect-pdf): Encrypt with AES-256 on your device.
 - [Unlock PDF](https://pdftech.in/unlock-pdf): Remove encryption using the document password.
-- [PDF permissions](https://pdftech.in/change-permissions): Encrypt and set printing and copying permissions. Viewer enforcement varies.
-- [Optimize for web](https://pdftech.in/linearize-pdf): Linearize a PDF for faster progressive loading.
+- [PDF permissions](https://pdftech.in/change-pdf-permissions): Encrypt and set printing and copying permissions. Viewer enforcement varies.
+- [Optimize for web](https://pdftech.in/optimize-pdf-for-web): Linearize a PDF for faster progressive loading.
 - [Repair PDF](https://pdftech.in/repair-pdf): Attempt to rebuild a damaged PDF structure. Some files cannot be recovered.
-- [Lossless compression](https://pdftech.in/lossless-compress): Optimize PDF streams without rasterizing pages.
+- [Lossless compression](https://pdftech.in/compress-pdf-losslessly): Optimize PDF streams without rasterizing pages.
 - [PDF fingerprint](https://pdftech.in/fingerprint-pdf): Compute the SHA-256 hash of the original file.
 - [Rasterize PDF](https://pdftech.in/rasterize-pdf): Rebuild selected pages as images. Interactive content and text layers are removed.
 - [Sanitize PDF](https://pdftech.in/sanitize-pdf): Rebuild all visible pages as images in a new document. Removes text, forms, scripts, metadata and attachments.
 - [Redact a region](https://pdftech.in/redact-pdf): Permanently remove a rectangle by rebuilding all pages as images. Text layers and attachments are discarded.
 - [Grayscale PDF](https://pdftech.in/pdf-to-greyscale): Rebuild pages as grayscale images.
-- [Invert colors](https://pdftech.in/invert-colors): Rebuild pages with inverted image colors.
-- [Adjust colors](https://pdftech.in/adjust-colors): Rebuild pages with adjusted brightness and contrast.
-- [Page background](https://pdftech.in/background-color): Place a background behind existing artwork. Opaque page artwork may cover it.
-- [Remove blank pages](https://pdftech.in/remove-blank-pages): Remove visually blank pages using a conservative pixel threshold.
+- [Invert colors](https://pdftech.in/invert-pdf-colors): Rebuild pages with inverted image colors.
+- [Adjust colors](https://pdftech.in/adjust-pdf-colors): Rebuild pages with adjusted brightness and contrast.
+- [Page background](https://pdftech.in/change-pdf-background-color): Place a background behind existing artwork. Opaque page artwork may cover it.
+- [Remove blank pages](https://pdftech.in/remove-blank-pdf-pages): Remove visually blank pages using a conservative pixel threshold.
 - [PDF to PNG](https://pdftech.in/pdf-to-png): Export selected pages as lossless PNG images.
 - [PDF to WebP](https://pdftech.in/pdf-to-webp): Export selected pages as WebP images.
 - [PDF to BMP](https://pdftech.in/pdf-to-bmp): Export selected pages as uncompressed BMP images.
@@ -126,11 +126,11 @@
 - [PDF to Excel](https://pdftech.in/pdf-to-excel): Export positioned text rows to an XLSX spreadsheet. Complex tables may need correction.
 - [PDF to EPUB](https://pdftech.in/pdf-to-epub): Export selectable text to a reflowable EPUB. Original layout is not retained.
 - [PDF to PowerPoint](https://pdftech.in/pdf-to-pptx): Create slides containing page images. Text within each image is not editable.
-- [Extract images](https://pdftech.in/extract-images): Extract embedded bitmap images from selected pages.
-- [Extract text rows](https://pdftech.in/extract-tables): Export selectable text rows to CSV; verify complex table columns.
-- [Poster printing](https://pdftech.in/posterize-pdf): Tile each page across a grid of sheets.
-- [Scanner effect](https://pdftech.in/scanner-effect): Create a high-contrast grayscale raster copy.
-- [Remove permissions](https://pdftech.in/remove-restrictions): Remove permissions using the owner password.
+- [Extract images](https://pdftech.in/extract-images-from-pdf): Extract embedded bitmap images from selected pages.
+- [Extract text rows](https://pdftech.in/extract-text-rows-from-pdf): Export selectable text rows to CSV; verify complex table columns.
+- [Poster printing](https://pdftech.in/tile-pdf-for-poster-printing): Tile each page across a grid of sheets.
+- [Scanner effect](https://pdftech.in/add-scanner-effect-to-pdf): Create a high-contrast grayscale raster copy.
+- [Remove permissions](https://pdftech.in/remove-pdf-restrictions): Remove permissions using the owner password.
 - [SVG to PDF](https://pdftech.in/svg-to-pdf): Rasterize a local SVG to PDF. Scripts and external resources are excluded.
 - [FB2 to PDF](https://pdftech.in/fb2-to-pdf): Convert FictionBook XML text to PDF. Images and layout are not retained.
 - [OpenDocument drawing to PDF](https://pdftech.in/odg-to-pdf): Convert OpenDocument drawing files to PDF locally using the browser Office engine. Review pagination and formatting before sharing the download.

@@ -4,69 +4,69 @@
   <url><loc>https://pdftech.in/compress-pdf</loc></url>
   <url><loc>https://pdftech.in/merge-pdf</loc></url>
   <url><loc>https://pdftech.in/jpg-to-pdf</loc></url>
-  <url><loc>https://pdftech.in/edit-pdf</loc></url>
+  <url><loc>https://pdftech.in/add-text-to-pdf</loc></url>
   <url><loc>https://pdftech.in/sign-pdf</loc></url>
   <url><loc>https://pdftech.in/pdf-to-jpg</loc></url>
   <url><loc>https://pdftech.in/split-pdf</loc></url>
   <url><loc>https://pdftech.in/organize-pdf</loc></url>
   <url><loc>https://pdftech.in/rotate-pdf</loc></url>
   <url><loc>https://pdftech.in/watermark-pdf</loc></url>
-  <url><loc>https://pdftech.in/number-pdf</loc></url>
+  <url><loc>https://pdftech.in/add-page-numbers-to-pdf</loc></url>
   <url><loc>https://pdftech.in/pdf-to-text</loc></url>
   <url><loc>https://pdftech.in/amazon-label-cropper</loc></url>
   <url><loc>https://pdftech.in/flipkart-label-cropper</loc></url>
   <url><loc>https://pdftech.in/meesho-label-cropper</loc></url>
-  <url><loc>https://pdftech.in/delete-pages</loc></url>
-  <url><loc>https://pdftech.in/reverse-pages</loc></url>
-  <url><loc>https://pdftech.in/duplicate-pages</loc></url>
-  <url><loc>https://pdftech.in/add-blank-page</loc></url>
-  <url><loc>https://pdftech.in/alternate-merge</loc></url>
-  <url><loc>https://pdftech.in/duplex-collate</loc></url>
+  <url><loc>https://pdftech.in/delete-pdf-pages</loc></url>
+  <url><loc>https://pdftech.in/reverse-pdf-pages</loc></url>
+  <url><loc>https://pdftech.in/duplicate-pdf-pages</loc></url>
+  <url><loc>https://pdftech.in/add-blank-pages-to-pdf</loc></url>
+  <url><loc>https://pdftech.in/merge-pdfs-alternating-pages</loc></url>
+  <url><loc>https://pdftech.in/collate-duplex-pdf-scans</loc></url>
   <url><loc>https://pdftech.in/overlay-pdf</loc></url>
-  <url><loc>https://pdftech.in/n-up-pdf</loc></url>
+  <url><loc>https://pdftech.in/print-multiple-pdf-pages-per-sheet</loc></url>
   <url><loc>https://pdftech.in/pdf-booklet</loc></url>
-  <url><loc>https://pdftech.in/combine-single-page</loc></url>
-  <url><loc>https://pdftech.in/divide-pages</loc></url>
+  <url><loc>https://pdftech.in/combine-pdf-pages-into-one-page</loc></url>
+  <url><loc>https://pdftech.in/divide-pdf-pages</loc></url>
   <url><loc>https://pdftech.in/crop-pdf</loc></url>
   <url><loc>https://pdftech.in/resize-pdf</loc></url>
-  <url><loc>https://pdftech.in/rotate-custom</loc></url>
-  <url><loc>https://pdftech.in/split-each-page</loc></url>
-  <url><loc>https://pdftech.in/split-by-size</loc></url>
-  <url><loc>https://pdftech.in/split-by-text</loc></url>
-  <url><loc>https://pdftech.in/split-by-bookmarks</loc></url>
+  <url><loc>https://pdftech.in/rotate-pdf-by-custom-angle</loc></url>
+  <url><loc>https://pdftech.in/split-pdf-into-individual-pages</loc></url>
+  <url><loc>https://pdftech.in/split-pdf-by-file-size</loc></url>
+  <url><loc>https://pdftech.in/split-pdf-by-text</loc></url>
+  <url><loc>https://pdftech.in/split-pdf-by-bookmarks</loc></url>
   <url><loc>https://pdftech.in/pdf-to-zip</loc></url>
-  <url><loc>https://pdftech.in/page-dimensions</loc></url>
-  <url><loc>https://pdftech.in/view-metadata</loc></url>
-  <url><loc>https://pdftech.in/edit-metadata</loc></url>
-  <url><loc>https://pdftech.in/remove-metadata</loc></url>
-  <url><loc>https://pdftech.in/remove-annotations</loc></url>
-  <url><loc>https://pdftech.in/flatten-pdf</loc></url>
-  <url><loc>https://pdftech.in/form-filler</loc></url>
-  <url><loc>https://pdftech.in/form-fields</loc></url>
-  <url><loc>https://pdftech.in/form-creator</loc></url>
-  <url><loc>https://pdftech.in/header-footer</loc></url>
-  <url><loc>https://pdftech.in/bates-numbering</loc></url>
-  <url><loc>https://pdftech.in/add-page-labels</loc></url>
-  <url><loc>https://pdftech.in/bookmark</loc></url>
-  <url><loc>https://pdftech.in/table-of-contents</loc></url>
-  <url><loc>https://pdftech.in/extract-attachments</loc></url>
-  <url><loc>https://pdftech.in/add-attachments</loc></url>
-  <url><loc>https://pdftech.in/remove-attachments</loc></url>
+  <url><loc>https://pdftech.in/measure-pdf-page-dimensions</loc></url>
+  <url><loc>https://pdftech.in/view-pdf-metadata</loc></url>
+  <url><loc>https://pdftech.in/edit-pdf-metadata</loc></url>
+  <url><loc>https://pdftech.in/remove-pdf-metadata</loc></url>
+  <url><loc>https://pdftech.in/remove-pdf-annotations</loc></url>
+  <url><loc>https://pdftech.in/flatten-pdf-forms</loc></url>
+  <url><loc>https://pdftech.in/fill-pdf-forms</loc></url>
+  <url><loc>https://pdftech.in/inspect-pdf-form-fields</loc></url>
+  <url><loc>https://pdftech.in/create-pdf-form-fields</loc></url>
+  <url><loc>https://pdftech.in/add-header-and-footer-to-pdf</loc></url>
+  <url><loc>https://pdftech.in/add-bates-numbers-to-pdf</loc></url>
+  <url><loc>https://pdftech.in/add-pdf-page-labels</loc></url>
+  <url><loc>https://pdftech.in/add-pdf-bookmarks</loc></url>
+  <url><loc>https://pdftech.in/add-table-of-contents-to-pdf</loc></url>
+  <url><loc>https://pdftech.in/extract-pdf-attachments</loc></url>
+  <url><loc>https://pdftech.in/add-attachments-to-pdf</loc></url>
+  <url><loc>https://pdftech.in/remove-pdf-attachments</loc></url>
   <url><loc>https://pdftech.in/protect-pdf</loc></url>
   <url><loc>https://pdftech.in/unlock-pdf</loc></url>
-  <url><loc>https://pdftech.in/change-permissions</loc></url>
-  <url><loc>https://pdftech.in/linearize-pdf</loc></url>
+  <url><loc>https://pdftech.in/change-pdf-permissions</loc></url>
+  <url><loc>https://pdftech.in/optimize-pdf-for-web</loc></url>
   <url><loc>https://pdftech.in/repair-pdf</loc></url>
-  <url><loc>https://pdftech.in/lossless-compress</loc></url>
+  <url><loc>https://pdftech.in/compress-pdf-losslessly</loc></url>
   <url><loc>https://pdftech.in/fingerprint-pdf</loc></url>
   <url><loc>https://pdftech.in/rasterize-pdf</loc></url>
   <url><loc>https://pdftech.in/sanitize-pdf</loc></url>
   <url><loc>https://pdftech.in/redact-pdf</loc></url>
   <url><loc>https://pdftech.in/pdf-to-greyscale</loc></url>
-  <url><loc>https://pdftech.in/invert-colors</loc></url>
-  <url><loc>https://pdftech.in/adjust-colors</loc></url>
-  <url><loc>https://pdftech.in/background-color</loc></url>
-  <url><loc>https://pdftech.in/remove-blank-pages</loc></url>
+  <url><loc>https://pdftech.in/invert-pdf-colors</loc></url>
+  <url><loc>https://pdftech.in/adjust-pdf-colors</loc></url>
+  <url><loc>https://pdftech.in/change-pdf-background-color</loc></url>
+  <url><loc>https://pdftech.in/remove-blank-pdf-pages</loc></url>
   <url><loc>https://pdftech.in/pdf-to-png</loc></url>
   <url><loc>https://pdftech.in/pdf-to-webp</loc></url>
   <url><loc>https://pdftech.in/pdf-to-bmp</loc></url>
@@ -91,11 +91,11 @@
   <url><loc>https://pdftech.in/pdf-to-excel</loc></url>
   <url><loc>https://pdftech.in/pdf-to-epub</loc></url>
   <url><loc>https://pdftech.in/pdf-to-pptx</loc></url>
-  <url><loc>https://pdftech.in/extract-images</loc></url>
-  <url><loc>https://pdftech.in/extract-tables</loc></url>
-  <url><loc>https://pdftech.in/posterize-pdf</loc></url>
-  <url><loc>https://pdftech.in/scanner-effect</loc></url>
-  <url><loc>https://pdftech.in/remove-restrictions</loc></url>
+  <url><loc>https://pdftech.in/extract-images-from-pdf</loc></url>
+  <url><loc>https://pdftech.in/extract-text-rows-from-pdf</loc></url>
+  <url><loc>https://pdftech.in/tile-pdf-for-poster-printing</loc></url>
+  <url><loc>https://pdftech.in/add-scanner-effect-to-pdf</loc></url>
+  <url><loc>https://pdftech.in/remove-pdf-restrictions</loc></url>
   <url><loc>https://pdftech.in/svg-to-pdf</loc></url>
   <url><loc>https://pdftech.in/fb2-to-pdf</loc></url>
   <url><loc>https://pdftech.in/odg-to-pdf</loc></url>
@@ -136,5 +136,5 @@
   <url><loc>https://pdftech.in/privacy-policy</loc></url>
   <url><loc>https://pdftech.in/terms</loc></url>
   <url><loc>https://pdftech.in/faq</loc></url>
-  <url><loc>https://pdftech.in/coming-soon</loc></url>
+  <url><loc>https://pdftech.in/roadmap</loc></url>
 </urlset>

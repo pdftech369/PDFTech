@@ -6,6 +6,8 @@ RewriteCond %{HTTP_HOST} ^(?:www\.)?pdftech\.in$ [NC]
 RewriteCond %{HTTPS} !=on [OR]
 RewriteCond %{HTTP_HOST} ^www\.pdftech\.in$ [NC]
 RewriteRule ^ https://pdftech.in%{REQUEST_URI} [R=301,L]
+# BEGIN generated page redirects
+# END generated page redirects
 # Browsers retain the fragment; the app migrates legacy #tool= links.
 RewriteCond %{THE_REQUEST} \s/+dist(?:/index\.html)?/?(?:[?\s]) [NC]
 RewriteRule ^dist(?:/index\.html)?/?$ / [R=301,L]

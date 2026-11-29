@@ -2,13 +2,15 @@ import { createServer } from 'node:http';
 import { readFileSync, statSync, existsSync } from 'node:fs';
 import { resolve, extname, sep } from 'node:path';
 const root=resolve('dist');
+const redirects=new Map(readFileSync(resolve(root,'_redirects'),'utf8').trim().split('\n').map(rule=>rule.split(' ')));
 const port=Number(process.env.PORT||8000);
-const types={'.html':'text/html; charset=utf-8','.js':'text/javascript','.mjs':'text/javascript','.css':'text/css','.svg':'image/svg+xml','.jpg':'image/jpeg','.png':'image/png','.ico':'image/x-icon','.wasm':'application/wasm','.json':'application/json','.gz':'application/octet-stream','.xml':'application/xml','.txt':'text/plain; charset=utf-8'};
+const types={'.html':'text/html; charset=utf-8','.js':'text/javascript','.mjs':'text/javascript','.css':'text/css','.svg':'image/svg+xml','.jpg':'image/jpeg','.png':'image/png','.webp':'image/webp','.ico':'image/x-icon','.wasm':'application/wasm','.json':'application/json','.gz':'application/octet-stream','.xml':'application/xml','.txt':'text/plain; charset=utf-8'};
 const server=createServer((req,res)=>{
  const url=new URL(req.url,'http://localhost');
  if(url.pathname.startsWith('/api/')){res.writeHead(503,{'Content-Type':'application/json','Cache-Control':'no-store'}).end(JSON.stringify({error:'R2 uploads require Cloudflare Wrangler. Run npm run dev:cloudflare after installing Wrangler.'}));return;}
+ const redirect=redirects.get(url.pathname);
+ if(redirect){res.writeHead(301,{Location:redirect+url.search}).end();return;}
  if(/^\/dist(?:\/index.html)?\/?$/.test(url.pathname)){res.writeHead(301,{Location:'/'+url.search}).end();return;}
- if(url.pathname==='/index.html'){res.writeHead(301,{Location:'/'+url.search}).end();return;}
  const alias=url.pathname.match(/^\/([a-z0-9-]+(?:\/[a-z0-9-]+)?)(?:\/index\.html|\/)$/);
  if(alias&&existsSync(resolve(root,alias[1],'index.html'))){res.writeHead(301,{Location:'/'+alias[1]+url.search}).end();return;}
  res.setHeader('Cross-Origin-Opener-Policy','same-origin');res.setHeader('Cross-Origin-Embedder-Policy','require-corp');res.setHeader('X-Content-Type-Options','nosniff');

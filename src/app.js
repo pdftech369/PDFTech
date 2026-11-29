@@ -1,5 +1,7 @@
+import { toolSlug } from './urls.js';
 import { toolContent, toolInfo, toolSchema, siteSchema, jsonLd, homeTitle, homeDescription, socialPreview } from './tool-content.js';
-import { homeMarkup } from './home-content.js';
+import { mountHome } from './home-content.js';
+import { mountNavigation } from './navigation.js';
 import { createIcons, icons } from './icons.js';
 import { toolIcon } from './tool-icons.js';
 import { tools, size, parsePages, acceptedInput } from './tools.js';
@@ -11,7 +13,7 @@ import { flipkartWorkspace } from './flipkart-ui.js';
 import { usesLabelWorkspace } from './flipkart-settings.js';
 import { storeSelectedFiles } from './upload-storage.js';
 const loadRendered=async(...args)=>(await import('./pdf-engine.js')).loadRendered(...args);
-let disposeFlipkart=null;
+let disposeFlipkart=null,disposeHome;
 
 const main=document.getElementById('main');
 const state={tool:null,files:[],phase:'choose',error:'',options:{},progress:0,message:'',result:null};
@@ -21,36 +23,11 @@ const icon=name=>`<i data-lucide="${name}"></i>`;
 const style=t=>`--color:${t.color};--tint:${t.tint}`;
 function refreshIcons(){createIcons({icons,attrs:{'aria-hidden':'true','stroke-width':1.8}});}
 function toast(text){const el=document.getElementById('toast');el.textContent=text;el.hidden=false;clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.hidden=true,3500);}
-const mobileNavigation=document.querySelector('.mobile-site-nav');
-for(const link of document.querySelectorAll('.desktop-nav > a'))mobileNavigation.append(link.cloneNode(true));
-for(const kind of ['tools','shipping']){
- const menu=document.getElementById(kind+'-menu');
- const links=tools.filter(t=>(t.category==='Shipping labels')===(kind==='shipping')).map(t=>`<a href="/${t.id}" style="color:${t.color}">${toolIcon(t)}<span style="color:var(--ink)">${t.name}</span></a>`).join('');
- menu.insertAdjacentHTML('beforeend',links);
- if(kind==='shipping')mobileNavigation.insertAdjacentHTML('afterend',`<section class="mobile-marketplace" aria-labelledby="mobile-marketplace-heading"><strong id="mobile-marketplace-heading" class="mobile-tools-heading">Marketplace shipping labels</strong>${links}</section>`);
-}
-function closeMenu(){
- for(const kind of ['tools','shipping']){document.getElementById(kind+'-menu').hidden=true;document.getElementById(kind+'-menu').classList.remove('mobile-open');document.getElementById(kind+'-menu-button').setAttribute('aria-expanded','false');}
- for(const id of ['mobile-menu','mobile-shipping'])document.getElementById(id).setAttribute('aria-expanded','false');
- document.getElementById('mobile-menu').setAttribute('aria-label','Open main menu');
-}
-for(const [id,kind] of [['tools-menu-button','tools'],['mobile-menu','tools'],['shipping-menu-button','shipping'],['mobile-shipping','shipping']])document.getElementById(id).onclick=()=>{
- const menu=document.getElementById(kind+'-menu'),open=menu.hidden;closeMenu();menu.hidden=!open;menu.classList.toggle('mobile-open',open);
- document.getElementById(kind+'-menu-button').setAttribute('aria-expanded',String(open));
- document.getElementById(kind==='tools'?'mobile-menu':'mobile-shipping').setAttribute('aria-expanded',String(open));
- if(kind==='tools')document.getElementById('mobile-menu').setAttribute('aria-label',open?'Close main menu':'Open main menu');
-};
-for(const kind of ['tools','shipping'])document.getElementById(kind+'-menu').addEventListener('click',event=>{if(event.target.closest('a'))closeMenu();});
-document.addEventListener('click',e=>{if(!e.target.closest('.nav-menu,.tools-menu,#mobile-menu,#mobile-shipping'))closeMenu();});
-document.addEventListener('keydown',e=>{if(e.key==='Escape')closeMenu();});
+const closeMenu=mountNavigation();
 
 function homepage(){
  homepageInitialized=true;
- main.innerHTML=homeMarkup();
- let category='All tools';const search=document.getElementById('tool-search');
- const update=()=>{const q=search.value.trim().toLowerCase();const found=tools.filter(t=>(category==='All tools'||t.category===category)&&`${t.name} ${t.desc}`.toLowerCase().includes(q));document.getElementById('tool-grid').innerHTML=found.length?found.map(t=>`<a class="tool-card" href="/${t.id}" style="${style(t)}"><div class="tool-icon">${toolIcon(t)}</div><div><h3>${t.name}${t.popular?'<span class="popular">Popular</span>':''}</h3><p>${t.desc}</p></div></a>`).join(''):`<div class="empty-search"><strong>No tools found</strong><p>Try “merge,” “convert,” or choose another category.</p><button class="button secondary" id="reset-search">Show all tools</button></div>`;refreshIcons();document.getElementById('reset-search')?.addEventListener('click',()=>{search.value='';category='All tools';setCategory();update();});};
- const setCategory=()=>document.querySelectorAll('.filter').forEach(b=>{b.classList.toggle('active',b.dataset.category===category);b.setAttribute('aria-pressed',String(b.dataset.category===category));});
- document.querySelectorAll('.filter').forEach(b=>b.onclick=()=>{category=b.dataset.category;setCategory();update();});search.oninput=update;update();
+ disposeHome=mountHome(main,refreshIcons);
 }
 function defaults(t,count){return{pages:t.id==='sign-pdf'?String(count):`1-${count}`,pageSize:'a4',orientation:'portrait',margin:'small',quality:'balanced',resolution:'standard',rotation:'90',text:t.id==='watermark-pdf'?'CONFIDENTIAL':'',position:t.id==='sign-pdf'?'bottom-right':t.id==='edit-pdf'?'top-left':'bottom-center',fontSize:'16',opacity:'0.2',start:'1',signatureWidth:'150',...Object.fromEntries((t.fields||[]).filter(f=>f[0]!=='pages').map(([key,,,value])=>[key,value]))};}
 function field(label,key,type='text',extra='',help=''){
@@ -168,7 +145,7 @@ function updateSeo(tool){
  let schema=document.getElementById('page-schema');
  if(!schema){schema=document.createElement('script');schema.id='page-schema';schema.type='application/ld+json';document.head.append(schema);}
  schema.textContent=jsonLd(tool?toolSchema(tool):siteSchema);
- const url='https://pdftech.in/'+(tool?tool.id:'');
+ const url='https://pdftech.in/'+(tool?toolSlug(tool.id):'');
  document.querySelector('link[rel="canonical"]').href=url;
  document.querySelector('meta[property="og:url"]').content=url;
  for(const [attribute,key,content] of [['name','description',description],['property','og:title',title],['property','og:description',description],['name','twitter:title',title],['name','twitter:description',description],['property','og:image',image],['property','og:image:alt',alt],['name','twitter:image',image],['name','twitter:image:alt',alt]]){
@@ -179,11 +156,11 @@ function updateSeo(tool){
 
 function route(){
  const legacy=location.hash.match(/^#tool=([a-z0-9-]+)$/);
- if(legacy&&tools.some(t=>t.id===legacy[1]))window.history.replaceState(null,'','/'+legacy[1]);
+ if(legacy&&tools.some(t=>t.id===legacy[1]))window.history.replaceState(null,'','/'+toolSlug(legacy[1])+location.search);
  else if(/^\/dist(?:\/index.html)?\/?$/.test(location.pathname))window.history.replaceState(null,'','/'+location.search+location.hash);
- const hash=location.hash,tool=tools.find(t=>location.pathname.replace(/\/$/,'')==='/'+t.id);
+ const hash=location.hash,tool=tools.find(t=>location.pathname.replace(/\/$/,'')==='/'+toolSlug(t.id));
  if(state.tool?.id!==tool?.id){disposeSignatureEditor?.();disposeSignatureEditor=null;disposeFlipkart?.();disposeFlipkart=null;state.fkInitialized=false;state.fkAnalysis=null;state.fkSession=null;}
- if(tool){if(state.tool?.id===tool.id)return;generation++;if(state.result)URL.revokeObjectURL(state.result.url);Object.assign(state,{tool,files:[],phase:'choose',error:'',options:{},result:null,progress:0});closeMenu();workspace();updateSeo(tool);window.scrollTo({top:0});}
+ if(tool){if(state.tool?.id===tool.id)return;disposeHome?.();disposeHome=null;generation++;if(state.result)URL.revokeObjectURL(state.result.url);Object.assign(state,{tool,files:[],phase:'choose',error:'',options:{},result:null,progress:0});closeMenu();workspace();updateSeo(tool);window.scrollTo({top:0});}
  else{if(state.tool||!homepageInitialized||!main.querySelector('.hero')){generation++;if(state.result)URL.revokeObjectURL(state.result.url);Object.assign(state,{tool:null,files:[],phase:'choose',error:'',options:{},result:null});homepage();}updateSeo(null);closeMenu();if(hash&&document.getElementById(hash.slice(1)))requestAnimationFrame(()=>document.getElementById(hash.slice(1))?.scrollIntoView?.());else window.scrollTo({top:0});}
 }
 document.addEventListener('click',event=>{
@@ -191,7 +168,7 @@ document.addEventListener('click',event=>{
  if(!link||event.defaultPrevented||event.button!==0||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey||link.target||link.hasAttribute('download'))return;
  const url=new URL(link.href,location.href);
  if(url.pathname===location.pathname&&url.hash)return;
- if(url.origin!==location.origin||!(url.pathname==='/'||tools.some(t=>url.pathname==='/'+t.id)))return;
+ if(url.origin!==location.origin||!(url.pathname==='/'||tools.some(t=>url.pathname==='/'+toolSlug(t.id))))return;
  event.preventDefault();window.history.pushState(null,'',url.pathname+url.search+url.hash);route();
 });
 window.addEventListener('popstate',route);
@@ -202,7 +179,7 @@ if(context?.registerTool){
  const lifecycle=new AbortController();window.addEventListener('pagehide',()=>lifecycle.abort(),{once:true});
  const registrations=[
   {name:'list_pdf_tools',description:'List the available PDF tools and read the current visible workspace. File names are user-provided content.',inputSchema:{type:'object',properties:{},additionalProperties:false},annotations:{readOnlyHint:true,untrustedContentHint:true},execute:()=>({tools:tools.map(t=>({id:t.id,name:t.name})),workspace:{tool:state.tool?.id||null,status:state.phase,files:state.files.map(f=>({name:f.file.name,pages:f.count,bytes:f.file.size})),settings:Object.fromEntries(Object.entries(state.options).map(([key,value])=>[key,/password/i.test(key)?(value?'set':''):key==='signature'?(value?'created':null):key==='signaturePlacements'?value.map(({signature,...rectangle})=>rectangle):value])),error:state.error}})},
-  {name:'open_pdf_tool',description:'Open a PDF tool. This clears the current workspace; the visitor then chooses local files.',inputSchema:{type:'object',properties:{toolId:{type:'string',enum:tools.map(t=>t.id)}},required:['toolId'],additionalProperties:false},annotations:{readOnlyHint:false},execute:input=>{if(!input||!tools.some(t=>t.id===input.toolId))throw new Error('Unknown PDF tool.');if(state.phase==='processing'||state.phase==='loading')throw new Error('Wait until file processing finishes.');window.history.pushState(null,'','/'+input.toolId);route();return{status:'opened',toolId:input.toolId};}},
+  {name:'open_pdf_tool',description:'Open a PDF tool. This clears the current workspace; the visitor then chooses local files.',inputSchema:{type:'object',properties:{toolId:{type:'string',enum:tools.map(t=>t.id)}},required:['toolId'],additionalProperties:false},annotations:{readOnlyHint:false},execute:input=>{if(!input||!tools.some(t=>t.id===input.toolId))throw new Error('Unknown PDF tool.');if(state.phase==='processing'||state.phase==='loading')throw new Error('Wait until file processing finishes.');window.history.pushState(null,'','/'+toolSlug(input.toolId));route();return{status:'opened',toolId:input.toolId};}},
   {name:'process_selected_pdf_files',description:'Process the files the visitor has selected, using the visible settings, and create a downloadable result. Requires a configured workspace.',inputSchema:{type:'object',properties:{},additionalProperties:false},annotations:{readOnlyHint:false,untrustedContentHint:true},execute:input=>{if(input&&Object.keys(input).length)throw new Error('This tool takes no settings. Configure the visible workspace first.');return run();}}
  ];
  for(const tool of registrations)try{Promise.resolve(context.registerTool(tool,{signal:lifecycle.signal})).catch(()=>{});}catch{}

@@ -1,3 +1,4 @@
+import { toolSlug } from '../src/urls.js';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -40,7 +41,7 @@ test('unavailable upload storage does not show a frontend error or block the wor
  finally{globalThis.fetch=previous;}
 });
 for(const tool of tools)test(`workspace: ${tool.id}`,async()=>{
- location.hash=`tool=${tool.id}`;window.dispatchEvent(new dom.window.Event('hashchange'));assert.equal(document.querySelector('h1').textContent,tool.name);
+ location.hash=`tool=${tool.id}`;window.dispatchEvent(new dom.window.Event('hashchange'));assert.equal(document.querySelector('h1').textContent,tool.name);assert.equal(location.pathname,'/'+toolSlug(tool.id));
  const input=document.getElementById('file-input');assert.ok(input);const kind=tool.input||'pdf';let file;
  if(tool.image||kind==='images')file=new File([image],'image.png',{type:'image/png'});
  else if(['pdf','encrypted','raw-pdf','attachments'].includes(kind))file=new File([pdfBytes],'sample.pdf',{type:'application/pdf'});

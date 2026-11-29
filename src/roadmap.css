@@ -1,0 +1,35 @@
+.roadmap-v2-hero{background:radial-gradient(#e4e1da 1px,transparent 1px) 0 0 / 18px 18px}
+.roadmap-action{align-self:flex-start;padding:13px 18px;border-radius:9px;background:#141414;color:#fff;font-weight:600}
+.roadmap-action:hover{background:#c7302b;color:#fff}
+.roadmap-compare-control{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:18px;font-size:14px}
+.roadmap-compare-control input{flex:1;min-width:160px}
+.roadmap-empty{min-height:260px;border:2px dashed #c9c4ba;border-radius:14px;display:grid;place-items:center;text-align:center;padding:20px;color:#5c5a55}
+.roadmap-batch-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:12px}
+.roadmap-batch-item{display:grid;gap:6px;padding:14px;border:1px solid #e4e1da;border-top:3px solid var(--market-color,#e4e1da);border-radius:10px;background:white;overflow-wrap:anywhere}
+.roadmap-batch-item small{color:#5c5a55}
+.roadmap-batch-status{margin:0;padding:10px 20px;color:#5c5a55;font-size:14px}
+.roadmap-batch-status:empty{padding:0}
+.roadmap-v2 [data-detect]:disabled{background:#ece9e3!important;color:#5c5a55!important;opacity:1}
+@media(max-width:480px){.roadmap-compare{height:385px!important}.roadmap-compare>div>div{zoom:.78}.roadmap-compare>span{font-size:10px!important;max-width:42%}}
+.roadmap-v2 [data-roadmap-effect="1"]:hover{background:#c7302b!important;color:#fff!important}
+.roadmap-v2 [data-roadmap-effect="2"]:hover{border-color:#141414!important}
+.roadmap-v2 [data-roadmap-effect="3"]:hover{border-color:#141414!important}
+.roadmap-v2 [data-roadmap-effect="4"]:hover{border-color:#141414!important}
+.roadmap-v2 [data-roadmap-effect="5"]:hover{background:#fff!important;color:#141414!important}
+.roadmap-v2 [data-roadmap-effect="6"]:hover{background:#fff!important;color:#141414!important}
+.roadmap-v2 [data-roadmap-effect="7"]:hover{background:#fff!important;color:#141414!important}
+@keyframes ptDrawLoop{0%{stroke-dashoffset:120}40%,80%{stroke-dashoffset:0}100%{stroke-dashoffset:-120}}
+@keyframes ptSweep{0%{transform:translateX(0)}100%{transform:translateX(120px)}}
+@keyframes ptChip{0%,35%{opacity:0;transform:translateY(6px)}45%,90%{opacity:1;transform:none}100%{opacity:0}}
+@keyframes ptWarn{0%,100%{transform:scale(1)}50%{transform:scale(1.15)}}
+@keyframes ptHint{0%,100%{transform:translateX(-50%)}50%{transform:translateX(-50%) scale(1.12)}}
+@keyframes cFileA{0%{transform:translate(98px,-70px);opacity:0}5%{opacity:1}18%,48%{transform:translate(98px,162px);opacity:1}66%{transform:translate(378px,262px) scale(.75);opacity:1}71%,100%{transform:translate(378px,262px) scale(.75);opacity:0}}
+@keyframes cFileB{0%,6%{transform:translate(238px,-70px);opacity:0}11%{opacity:1}24%,48%{transform:translate(238px,162px);opacity:1}66%{transform:translate(98px,262px) scale(.75);opacity:1}71%,100%{transform:translate(98px,262px) scale(.75);opacity:0}}
+@keyframes cFileC{0%,12%{transform:translate(378px,-70px);opacity:0}17%{opacity:1}30%,48%{transform:translate(378px,162px);opacity:1}66%{transform:translate(238px,262px) scale(.75);opacity:1}71%,100%{transform:translate(238px,262px) scale(.75);opacity:0}}
+@keyframes cTagA{0%,30%{fill:#c9c4ba}32%,100%{fill:#9f2089}}
+@keyframes cTagB{0%,35.5%{fill:#c9c4ba}37.5%,100%{fill:#ff9900}}
+@keyframes cTagC{0%,41%{fill:#c9c4ba}43%,100%{fill:#1f5fd1}}
+@keyframes cBeam{0%,27%{transform:translateX(0);opacity:0}28%{opacity:1}44%{transform:translateX(400px);opacity:1}45%,100%{transform:translateX(400px);opacity:0}}
+@keyframes cAi{0%,26%{opacity:.4}30%,44%{opacity:1}48%,100%{opacity:.4}}
+@keyframes cLanes{0%,46%{opacity:0}50%,70%{opacity:1}76%,100%{opacity:0}}
+@keyframes cPill{0%,64%{opacity:0;transform:scale(.6)}69%,93%{opacity:1;transform:scale(1)}98%,100%{opacity:0;transform:scale(1)}}

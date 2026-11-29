@@ -1,3 +1,4 @@
+import { toolSlug } from '../src/urls.js';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, existsSync } from 'node:fs';
@@ -24,15 +25,15 @@ test('every blog has crawlable content, correct metadata and working related too
   assert.ok(post.related.length>0);
   for(const id of post.related){
    assert.ok(ids.has(id),id);
-   assert.ok(doc.querySelector(`aside a[href="/${id}"]`),id);
-   assert.ok(existsSync(`dist/${id}/index.html`),id);
+   assert.ok(doc.querySelector(`aside a[href="/${toolSlug(id)}"]`),id);
+   assert.ok(existsSync(`dist/${toolSlug(id)}/index.html`),id);
   }
   for(const link of doc.querySelectorAll('a[href^="#"]'))assert.ok(doc.getElementById(link.hash.slice(1)),link.href);
   assert.ok(sitemap.includes(`https://pdftech.in/blog/${post.slug}</loc>`));
   assert.doesNotMatch(html,/ihatepdf|#tool=|href="\/dist\//i);
   if(post.category==='Shipping labels'){
    const tool=post.related[0];
-   const toolPage=new JSDOM(readFileSync(`dist/${tool}/index.html`,'utf8')).window.document;
+   const toolPage=new JSDOM(readFileSync(`dist/${toolSlug(tool)}/index.html`,'utf8')).window.document;
    assert.ok(toolPage.querySelector(`main a[href="/blog/${post.slug}"]`));
    const graph=JSON.parse(doc.querySelector('script[type="application/ld+json"]').textContent)['@graph'];
    const article=graph.find(node=>node['@type']==='Article');assert.equal(article.datePublished,post.datePublished);assert.equal(article.dateModified,post.dateModified);
